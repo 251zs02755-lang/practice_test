@@ -1,0 +1,1340 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>機械学習概論 第9回〜第15回 模擬問題演習（全35問）</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans JP', sans-serif;
+    }
+    .fade-in {
+      animation: fadeIn 0.25s ease-in-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col justify-between selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- ヘッダー -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-20 shadow-sm">
+    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold shadow-sm flex-shrink-0">
+          <i class="fa-solid fa-brain"></i>
+        </div>
+      </div>
+
+      <!-- 回別ジャンプ＆引き継ぎ＆リセット -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <select id="session-selector" aria-label="回を選択" class="text-xs sm:text-sm bg-slate-100 border border-slate-200 rounded-lg px-2 py-1.5 font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <option value="0">第9回（Q1〜Q5）</option>
+          <option value="5">第10回（Q6〜Q10）</option>
+          <option value="10">第11回（Q11〜Q15）</option>
+          <option value="15">第12回（Q16〜Q20）</option>
+          <option value="20">第13回（Q21〜Q25）</option>
+          <option value="25">第14回（Q26〜Q30）</option>
+          <option value="30">第15回（Q31〜Q35）</option>
+        </select>
+        <button id="btn-transfer" type="button" title="スマホ・PC間で回答状況を引き継ぐ" class="text-xs bg-slate-100 hover:bg-indigo-50 hover:text-indigo-600 hover:border-indigo-200 border border-slate-200 rounded-lg px-2.5 py-1.5 font-medium text-slate-600 transition flex items-center gap-1">
+          <i class="fa-solid fa-cloud-arrow-up"></i>
+          <span class="hidden sm:inline">引き継ぎ</span>
+        </button>
+        <button id="btn-reset-progress" type="button" title="回答履歴をリセットして最初から始める" class="text-xs bg-slate-100 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 border border-slate-200 rounded-lg px-2.5 py-1.5 font-medium text-slate-600 transition flex items-center gap-1">
+          <i class="fa-solid fa-rotate-right"></i>
+          <span class="hidden sm:inline">リセット</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- プログレスバー -->
+    <div class="w-full bg-slate-100 h-1.5">
+      <div id="progress-bar" class="bg-indigo-600 h-1.5 transition-all duration-300" style="width: 2.85%;"></div>
+    </div>
+  </header>
+
+  <!-- メインコンテンツ -->
+  <main class="flex-grow max-w-3xl w-full mx-auto px-4 py-6 sm:py-8">
+
+    <!-- 問題表示ビュー -->
+    <section id="quiz-view" class="fade-in">
+      <!-- ステータスバー -->
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div class="flex items-center gap-2">
+          <span id="session-tag" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-100 text-indigo-800">
+            第9回：決定木
+          </span>
+          <span id="question-number" class="text-sm font-bold text-slate-600">
+            第 1 問 / 全 35 問
+          </span>
+        </div>
+        <div id="status-tag" class="text-xs font-medium px-2.5 py-1 rounded-full bg-slate-200 text-slate-700">
+          未回答
+        </div>
+      </div>
+
+      <!-- 問題カード -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-7 mb-5">
+        <h2 id="question-text" class="text-base sm:text-lg font-bold text-slate-900 leading-relaxed mb-6">
+          問題を読み込み中...
+        </h2>
+
+        <!-- 選択肢リスト -->
+        <div id="options-container" class="space-y-3">
+          <!-- JSで動的生成 -->
+        </div>
+
+        <!-- 回答フィードバック（選択後に簡易表示） -->
+        <div id="answer-feedback" class="hidden mt-5 p-4 rounded-xl border text-sm leading-relaxed">
+          <div id="feedback-header" class="font-bold flex items-center gap-2 mb-1"></div>
+          <p id="feedback-body" class="text-slate-700"></p>
+        </div>
+      </div>
+
+      <!-- 下部ナビゲーションアイコンボタン：「戻る」「見直し」「次へ」 -->
+      <div class="grid grid-cols-3 gap-3 sm:gap-4 mt-6">
+        <button id="btn-prev" type="button" class="flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2 py-3.5 px-3 rounded-2xl bg-white border border-slate-300 text-slate-700 font-semibold text-sm shadow-sm hover:bg-slate-50 active:scale-[0.98] transition disabled:opacity-40 disabled:pointer-events-none">
+          <i class="fa-solid fa-arrow-left text-base"></i>
+          <span>戻る</span>
+        </button>
+
+        <button id="btn-review" type="button" class="flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2 py-3.5 px-3 rounded-2xl bg-amber-500 text-white font-bold text-sm shadow-sm hover:bg-amber-600 active:scale-[0.98] transition">
+          <i class="fa-solid fa-book-open-reader text-base"></i>
+          <span>見直し</span>
+        </button>
+
+        <button id="btn-next" type="button" class="flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2 py-3.5 px-3 rounded-2xl bg-indigo-600 text-white font-bold text-sm shadow-sm hover:bg-indigo-700 active:scale-[0.98] transition">
+          <span id="btn-next-label">次へ</span>
+          <i class="fa-solid fa-arrow-right text-base"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- 「見直し」解説ビュー（タップ時に切り替え表示し、問題に戻れる） -->
+    <section id="review-view" class="hidden fade-in">
+      <div class="bg-white rounded-2xl shadow-md border border-amber-200 overflow-hidden">
+        <div class="bg-amber-500 text-white px-5 py-4 flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <i class="fa-solid fa-lightbulb text-xl"></i>
+            <div>
+              <h2 class="font-bold text-base sm:text-lg">問題のポイントと解答の解説</h2>
+            </div>
+          </div>
+          <span id="review-q-badge" class="bg-white/20 text-white text-xs font-bold px-2.5 py-1 rounded-full">Q1</span>
+        </div>
+
+        <div class="p-5 sm:p-7 space-y-5">
+          <!-- 対象の問題文 -->
+          <div class="bg-slate-50 rounded-xl p-4 border border-slate-200">
+            <div class="text-xs font-bold text-slate-500 mb-1">対象の問題</div>
+            <p id="review-question-text" class="text-sm sm:text-base font-semibold text-slate-800"></p>
+          </div>
+
+          <!-- 正解表示 -->
+          <div class="bg-emerald-50 rounded-xl p-4 border border-emerald-200">
+            <div class="text-xs font-bold text-emerald-700 mb-1 flex items-center gap-1.5">
+              <i class="fa-solid fa-circle-check"></i>
+              <span>正解の選択肢</span>
+            </div>
+            <p id="review-correct-answer" class="text-sm sm:text-base font-bold text-emerald-900"></p>
+          </div>
+
+          <!-- 問題のポイント -->
+          <div class="bg-amber-50 rounded-xl p-4 border border-amber-200">
+            <div class="text-xs font-bold text-amber-800 mb-1.5 flex items-center gap-1.5">
+              <i class="fa-solid fa-key"></i>
+              <span>この問題のポイント</span>
+            </div>
+            <p id="review-point-text" class="text-sm text-slate-800 leading-relaxed"></p>
+          </div>
+
+          <!-- 解答の解説 -->
+          <div class="bg-indigo-50/60 rounded-xl p-4 border border-indigo-100">
+            <div class="text-xs font-bold text-indigo-800 mb-1.5 flex items-center gap-1.5">
+              <i class="fa-solid fa-chalkboard-user"></i>
+              <span>解答の詳細解説</span>
+            </div>
+            <p id="review-explanation-text" class="text-sm text-slate-800 leading-relaxed"></p>
+          </div>
+
+          <!-- 問題に戻るボタン -->
+          <div class="pt-2">
+            <button id="btn-back-to-question" type="button" class="w-full py-3.5 px-5 rounded-2xl bg-slate-900 text-white font-bold text-sm sm:text-base shadow-sm hover:bg-slate-800 active:scale-[0.99] transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-rotate-left"></i>
+              <span>問題に戻る</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 全問終了後の結果＆難易度選択ビュー -->
+    <section id="result-view" class="hidden fade-in">
+      <div class="bg-white rounded-2xl shadow-md border border-slate-200 p-6 sm:p-8 text-center">
+        <div class="w-16 h-16 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-3xl mx-auto mb-4">
+          <i class="fa-solid fa-award"></i>
+        </div>
+        <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mb-1">全35問 演習完了！</h2>
+        <p class="text-sm text-slate-500 mb-6">お疲れ様でした。今回の演習結果は以下の通りです。</p>
+
+        <!-- スコアサマリー -->
+        <div class="grid grid-cols-3 gap-3 max-w-md mx-auto mb-6">
+          <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3">
+            <div class="text-xs text-emerald-700 font-semibold">正解数</div>
+            <div id="score-correct" class="text-2xl font-bold text-emerald-800 mt-0.5">0</div>
+          </div>
+          <div class="bg-rose-50 border border-rose-200 rounded-xl p-3">
+            <div class="text-xs text-rose-700 font-semibold">間違い数</div>
+            <div id="score-wrong" class="text-2xl font-bold text-rose-800 mt-0.5">0</div>
+          </div>
+          <div class="bg-amber-50 border border-amber-200 rounded-xl p-3">
+            <div class="text-xs text-amber-700 font-semibold">うち見直し</div>
+            <div id="score-reviewed" class="text-2xl font-bold text-amber-800 mt-0.5">0</div>
+          </div>
+        </div>
+
+        <!-- 難易度選択プロンプト -->
+        <div class="border-t border-slate-200 pt-6 mt-6 text-left">
+          <h3 class="text-base sm:text-lg font-bold text-slate-900 text-center mb-2">
+            次に出題する問題の難易度を選択してください
+          </h3>
+          <p class="text-xs text-slate-500 text-center mb-5">
+            選択した難易度に合わせて、第9回〜第15回の全35問を再構成してスタートします。
+          </p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+            <!-- 基礎的問題 -->
+            <button type="button" data-difficulty="basic" class="difficulty-btn group p-4 rounded-2xl border-2 border-emerald-200 bg-emerald-50/40 hover:bg-emerald-50 hover:border-emerald-500 text-left transition flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">基礎固め</span>
+                  <i class="fa-solid fa-seedling text-emerald-600 text-lg"></i>
+                </div>
+                <div class="font-bold text-slate-900 text-base mb-1">基礎的問題</div>
+                <p class="text-xs text-slate-600 leading-relaxed">
+                  用語の定義やアルゴリズムの基本的な役割など、確実に押さえるべき入門レベルの問題を出題します。
+                </p>
+              </div>
+              <div class="mt-3 text-xs font-bold text-emerald-700 group-hover:translate-x-1 transition-transform">
+                この難易度で開始 →
+              </div>
+            </button>
+
+            <!-- 同等の難易度の問題 -->
+            <button type="button" data-difficulty="standard" class="difficulty-btn group p-4 rounded-2xl border-2 border-indigo-200 bg-indigo-50/40 hover:bg-indigo-50 hover:border-indigo-500 text-left transition flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800">標準・体系</span>
+                  <i class="fa-solid fa-layer-group text-indigo-600 text-lg"></i>
+                </div>
+                <div class="font-bold text-slate-900 text-base mb-1">同等の難易度の問題</div>
+                <p class="text-xs text-slate-600 leading-relaxed">
+                  講義全体の理解度を確認する標準レベルの問題を、別の切り口や数値例も含めて出題します。
+                </p>
+              </div>
+              <div class="mt-3 text-xs font-bold text-indigo-700 group-hover:translate-x-1 transition-transform">
+                この難易度で開始 →
+              </div>
+            </button>
+
+            <!-- 発展的問題 -->
+            <button type="button" data-difficulty="advanced" class="difficulty-btn group p-4 rounded-2xl border-2 border-purple-200 bg-purple-50/40 hover:bg-purple-50 hover:border-purple-500 text-left transition flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-purple-100 text-purple-800">応用・実践</span>
+                  <i class="fa-solid fa-rocket text-purple-600 text-lg"></i>
+                </div>
+                <div class="font-bold text-slate-900 text-base mb-1">発展的問題</div>
+                <p class="text-xs text-slate-600 leading-relaxed">
+                  数式の解釈、手法の使い分け、実務上の落とし穴など、より深い思考力を問う発展問題を出題します。
+                </p>
+              </div>
+              <div class="mt-3 text-xs font-bold text-purple-700 group-hover:translate-x-1 transition-transform">
+                この難易度で開始 →
+              </div>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- フッター -->
+  <footer class="bg-white border-t border-slate-200 py-3 px-4 text-center text-xs text-slate-500">
+    機械学習概論（第9回〜第15回）体系的模擬問題集
+  </footer>
+
+  <!-- カスタム確認モーダル（リセット） -->
+  <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-200 fade-in">
+      <div class="flex items-center gap-3 text-rose-600 mb-3">
+        <div class="w-10 h-10 rounded-full bg-rose-100 flex items-center justify-center flex-shrink-0">
+          <i class="fa-solid fa-triangle-exclamation text-lg"></i>
+        </div>
+        <h3 class="text-base font-bold text-slate-900">回答履歴をリセットしますか？</h3>
+      </div>
+      <p class="text-sm text-slate-600 leading-relaxed mb-5">
+        現在保存されている回答状況・見直し履歴・進捗がすべて消去され、第1問から新しくスタートします。
+      </p>
+      <div class="grid grid-cols-2 gap-3">
+        <button id="btn-cancel-reset" type="button" class="py-2.5 px-4 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-50 transition">
+          キャンセル
+        </button>
+        <button id="btn-confirm-reset" type="button" class="py-2.5 px-4 rounded-xl bg-rose-600 text-white font-bold text-sm hover:bg-rose-700 transition">
+          リセットする
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 端末間データ引き継ぎモーダル -->
+  <div id="transfer-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 fade-in">
+      <div class="flex items-center justify-between mb-3">
+        <div class="flex items-center gap-2.5 text-indigo-600">
+          <i class="fa-solid fa-cloud-arrow-up text-xl"></i>
+          <h3 class="text-base font-bold text-slate-900">スマホ・PC間の回答状況引き継ぎ</h3>
+        </div>
+        <button id="btn-close-transfer" type="button" class="text-slate-400 hover:text-slate-600 p-1">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-600 leading-relaxed mb-4">
+        外部サーバーにデータを送信せず、引き継ぎコードを使って安全に別の端末へ進捗を移せます。
+      </p>
+
+      <div class="space-y-4">
+        <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+          <div class="text-xs font-bold text-slate-700 mb-2">1. この端末の進捗を書き出す</div>
+          <button id="btn-copy-code" type="button" class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 text-white font-bold text-xs sm:text-sm hover:bg-indigo-700 transition flex items-center justify-center gap-2">
+            <i class="fa-regular fa-copy"></i>
+            <span>現在の回答状況をコピー</span>
+          </button>
+          <p id="copy-status-msg" class="hidden text-xs text-emerald-600 font-semibold mt-2 text-center"></p>
+        </div>
+
+        <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+          <div class="text-xs font-bold text-slate-700 mb-2">2. 別の端末から復元する</div>
+          <textarea id="import-code-input" rows="3" placeholder="コピーした引き継ぎコードをここに貼り付けてください" class="w-full text-xs p-2.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 mb-2"></textarea>
+          <button id="btn-import-code" type="button" class="w-full py-2.5 px-4 rounded-xl bg-slate-800 text-white font-bold text-xs sm:text-sm hover:bg-slate-700 transition">
+            復元する
+          </button>
+          <p id="import-status-msg" class="hidden text-xs font-semibold mt-2 text-center"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. 問題データ定義（第9回〜第15回 × 各5問 = 全35問）
+    // =========================================================================
+    const standardQuestions = [
+      // --- 第9回：決定木 ---
+      {
+        session: "第9回：決定木",
+        question: "決定木の推論および学習済みモデルの構造に関する説明として、最も適切なものはどれですか。",
+        options: [
+          "分類境界や回帰曲線は階段状（カクカクした形状）になり、分類ではリーフノード内の多数派ラベル、回帰では平均値を予測結果とする。",
+          "分類境界や回帰曲線は常に滑らかな曲線になり、分類・回帰のどちらでもリーフノード内の全データの合計値を予測結果とする。",
+          "ルートノードには訓練データの一部のみが含まれ、深さが深くなるほど各ノードに含まれるサンプル数は必ず増加する。",
+          "決定木は分類タスク専用のアルゴリズムであり、目的変数が連続数値となる回帰タスクには一切適用できない。"
+        ],
+        answer: 0,
+        point: "決定木が作る境界の形状（軸に垂直な分岐の積み重ねによる階段状）と、分類・回帰それぞれのリーフ出力値の違いを押さえる問題です。",
+        explanation: "決定木は特徴量に対する閾値分岐を繰り返すため、分類境界や回帰曲線が階段状になります。推論時はルートからリーフまで条件をたどり、分類ならリーフ内の多数派ラベル、回帰ならリーフ内の目的変数の平均値を出力します。"
+      },
+      {
+        session: "第9回：決定木",
+        question: "決定木の訓練で用いられる不純度指標（ジニ不純度・エントロピー）とノード分割の説明として、最も適切なものはどれですか。",
+        options: [
+          "不純度は単一クラスのみで構成されるとき最小値0となり、分割後の各サブセットのサンプル数で加重平均した不純度が最小となる分岐を選ぶ。",
+          "不純度はすべてのクラスが均等に混在しているとき最小値0となり、分割後の不純度が最大となる分岐条件を採用する。",
+          "データ10件を左6件（不純度0.5）・右4件（不純度0）に分割した場合、全体の加重平均不純度は 0.5 + 0 = 0.5 となる。",
+          "ジニ不純度とエントロピーでは常にまったく逆の分岐条件が選ばれるため、両者で似たツリーになることはない。"
+        ],
+        answer: 0,
+        point: "不純度は「クラスが混ざっている度合い」を表し、データ件数の割合で重み付けした合計（加重平均）が最小になる分岐を選びます。",
+        explanation: "単一クラスだけの純粋な状態が不純度0です。分割後の不純度は各サブセットのデータ割合で加重平均して評価します（例：10件中左6件が不純度0.5、右4件が不純度0なら、0.5×(6/10) + 0×(4/10) = 0.3）。"
+      },
+      {
+        session: "第9回：決定木",
+        question: "決定木の過学習を抑制する「複雑性コスト最小化プルーニング（Minimal Cost Complexity Pruning）」の説明として、最も適切なものはどれですか。",
+        options: [
+          "ツリー全体の不純度スコアに「ハイパーパラメータ $\\alpha \\times$ リーフノード数」のペナルティを加えた損失を最小化し、$\\alpha$ が大きいほどシンプルな木にする。",
+          "学習前に木の深さ（max_depth）を1に固定する手法であり、学習後にノードを削除することはない。",
+          "パラメータ $\\alpha$ を0に設定すると、ルートノード以外のすべてのノードが強制的に削除されて単一ノードになる。",
+          "リーフノード数 $|T|$ が多いほど複雑さへのペナルティがマイナスになり、限界まで木を深く成長させる。"
+        ],
+        answer: 0,
+        point: "プルーニングは「学習後に不要な枝を刈り込む」手法で、損失関数 $R_\\alpha(T) = R(T) + \\alpha|T|$ により木の複雑さにペナルティを与えます。",
+        explanation: "複雑性コスト最小化プルーニングでは、ツリー全体の不純度 $R(T)$ とリーフ数 $|T|$ に比例するペナルティ $\\alpha|T|$ の和を最小化します。$\\alpha$ が大きいほどリーフ数を減らす圧力が強まり、過学習が抑えられます。"
+      },
+      {
+        session: "第9回：決定木",
+        question: "決定木における「特徴量重要度（feature importance）」の算出方法と解釈上の注意点として、最も適切なものはどれですか。",
+        options: [
+          "その特徴量による分割がもたらした不純度減少量を合計し全体が1になるよう正規化するが、値の種類が多い数値特徴量ほど高く算出されやすい偏りがある。",
+          "その特徴量を削除したときのテストデータの推論時間の短縮率を表し、常にカテゴリカル特徴量の方が数値特徴量より高く算出される。",
+          "すべての特徴量の重要度の平均値が1になるように計算され、重要度が0になる特徴量は存在し得ない。",
+          "木の深さ（max_depth）を深くするほど、数値特徴量とカテゴリカル特徴量の重要度の偏りは完全に解消される。"
+        ],
+        answer: 0,
+        point: "不純度減少量の合計を正規化して算出しますが、分岐候補を多く作れる連続数値特徴量（高カーディナリティ）が高く評価されやすい性質があります。",
+        explanation: "特徴量重要度は、各ノード分割での不純度減少量を特徴量ごとに集計し、全特徴量の合計が1になるよう正規化した値です。ただし、ユニークな値が多い数値特徴量は分岐の選択肢が多いため重要度が高く出やすく、木が深いほどその傾向が強まります。"
+      },
+      {
+        session: "第9回：決定木",
+        question: "決定木アルゴリズムの基本的な性質に関する説明として、最も適切なものはどれですか。",
+        options: [
+          "分岐条件をたどれるため解釈性が高く、非線形なデータにもそのまま対応でき、アルゴリズムの理屈上は質的データの数値変換も不要である。",
+          "線形回帰と同様に直線的な境界しか引けないため、非線形データを扱うには必ずカーネルトリックが必要である。",
+          "距離計算に基づくアルゴリズムであるため、事前にすべての数値特徴量を標準化・正規化しないとまったく学習できない。",
+          "scikit-learnの仕様上でも、文字列のカテゴリカルデータを一切変換せずにそのままfit()へ渡して学習できる。"
+        ],
+        answer: 0,
+        point: "高い解釈性・非線形対応・アルゴリズム上の質的データ対応（ただし実装ライブラリ上はエンコーディングが必要になる場合がある）がポイントです。",
+        explanation: "決定木は分岐ルールが視覚的に追えるため解釈性が高く、Yes/Noの分割を繰り返すことで非線形関係も表現できます。理論上は質的データをそのまま分岐条件に使えますが、scikit-learnなどの実装では数値変換が必要です。"
+      },
+
+      // --- 第10回：アンサンブル学習（ランダムフォレスト／AdaBoost） ---
+      {
+        session: "第10回：アンサンブル学習（ランダムフォレスト／AdaBoost）",
+        question: "複数の弱学習器を組み合わせるアンサンブル学習において、全体の予測性能を向上させるために重要となる条件はどれですか。",
+        options: [
+          "個々の弱学習器に多様性（互いに異なる間違い方をする性質）があり、かつ各弱学習器の性能がランダム予測より優れていること。",
+          "すべての弱学習器がまったく同じ訓練データとアルゴリズムを使い、100%同じデータに対して同じ誤分類をすること。",
+          "各弱学習器の誤分類率がすべて50%を大きく上回り、単独ではランダム予測よりも極端に悪い性能であること。",
+          "弱学習器の数を必ず2個に制限し、分類タスクでは最小値、回帰タスクでは最大値を最終出力とすること。"
+        ],
+        answer: 0,
+        point: "三人寄れば文殊の知恵（多様性）と、各弱学習器がランダム（二値分類なら正解率50%）より少しでも賢いことが鍵です。",
+        explanation: "アンサンブルでは、ある弱学習器が間違えたデータを他の弱学習器がカバーすることで性能が向上します。そのため、弱学習器同士が異なる強み・弱みを持つ「多様性」と、ランダムより優れた予測性能が重要になります。"
+      },
+      {
+        session: "第10回：アンサンブル学習（ランダムフォレスト／AdaBoost）",
+        question: "アンサンブルの代表的手法である「バギング」と「ブースティング」の違いに関する説明として、最も適切なものはどれですか。",
+        options: [
+          "バギングはブートストラップサンプルを用いて弱学習器を並列に訓練し一律に集約するのに対し、ブースティングは誤分類データの重みを変えながら逐次的に訓練し重み付きで集約する。",
+          "バギングは弱学習器を1つずつ直列に訓練するため時間がかかり、ブースティングは全弱学習器を完全に独立して並列訓練できる。",
+          "バギングは訓練データに重み付けを行ってサンプリングせず、ブースティングは常に重複を許すブートストラップサンプリングを行う。",
+          "バギングもブースティングも、推論時は常に最も訓練誤差が小さかった1つの弱学習器だけを選んで結果を出力する。"
+        ],
+        answer: 0,
+        point: "バギング＝並列訓練＋ブートストラップ＋一律集約、ブースティング＝逐次（直列）訓練＋データ重み更新＋重み付き集約です。",
+        explanation: "バギングは重複を許すブートストラップサンプリングで多様なデータセットを作り、各弱学習器を独立・並列に訓練します。一方、ブースティングは前のモデルの誤分類データに重みを置いて次のモデルを逐次訓練するため、直列的な学習になります。"
+      },
+      {
+        session: "第10回：アンサンブル学習（ランダムフォレスト／AdaBoost）",
+        question: "ランダムフォレストが多様な弱決定木を構築するために導入している「2つのランダム性」とは何ですか。",
+        options: [
+          "ブートストラップサンプリングによる「行（データ点）のランダム性」と、ノード分割時に一部の特徴量のみを候補とする「列（特徴量）のランダム性」。",
+          "目的変数のラベルをランダムに入れ替える「正解のランダム性」と、推論時に予測結果をランダムに反転させる「出力のランダム性」。",
+          "木の深さを毎回1〜100の間でランダムに決める「深さのランダム性」と、学習率をランダムに変える「勾配のランダム性」。",
+          "欠損値をランダムな乱数で埋める「補完のランダム性」と、テストデータを訓練データに混ぜる「分割のランダム性」。"
+        ],
+        answer: 0,
+        point: "バギングの「行のサンプリング」に加えて、ランダムフォレストでは各ノード分割時に「列（特徴量）のランダム選択（max_features）」を行います。",
+        explanation: "ランダムフォレストでは、①重複を許してデータを抽出するブートストラップサンプリング（行のランダム性）と、②ノード分割時に全特徴量から一部だけをランダムに選んで最良分岐を探す工夫（列のランダム性）により、木同士の相関を下げて汎化性能を高めます。"
+      },
+      {
+        session: "第10回：アンサンブル学習（ランダムフォレスト／AdaBoost）",
+        question: "ランダムフォレストの特徴量重要度算出法「Permutation Feature Importance」の仕組みとして、最も適切なものはどれですか。",
+        options: [
+          "検証データの特定の特徴量の列をランダムにシャッフル（並び替え）して予測させ、元の精度からの低下度合いをその特徴量の重要度とする。",
+          "訓練データで各ノードの不純度減少量を計算して全弱決定木で平均した値を、そのまま検証データを使わずに重要度とする。",
+          "特定の特徴量を削除してモデルをゼロから再訓練し、訓練時間の短縮幅を特徴量の重要度として算出する。",
+          "各特徴量と目的変数の相関係数の二乗をすべての弱決定木で掛け合わせた値を重要度とする。"
+        ],
+        answer: 0,
+        point: "MDI（平均不純度減少量）は高カーディナリティ特徴量に偏りやすいため、検証データの列をシャッフルして精度低下を見るPermutation Importanceがよく使われます。",
+        explanation: "Permutation Feature Importanceは、学習済みモデルに対して検証データの1つの特徴量列をシャッフルして無意味化し、通常の検証精度からどれだけ精度が低下するかを測ることで、バイアスの少ない特徴量重要度を算出します。"
+      },
+      {
+        session: "第10回：アンサンブル学習（ランダムフォレスト／AdaBoost）",
+        question: "AdaBoost（アダブースト）の訓練および推論の仕組みに関する説明として、最も適切なものはどれですか。",
+        options: [
+          "深さ1の弱決定木（スタンプ）を逐次構築し、誤分類したデータの重みを大きく更新するとともに、損失が小さい弱決定木ほど推論時の貢献度を大きく設定する。",
+          "深さ制限なしの巨大な決定木を並列に構築し、誤分類したデータの重みを0にして削除しながら多数決で推論する。",
+          "すべての弱決定木に同じ貢献度を与え、正解したデータの重みだけを指数関数的に増やしていく。",
+          "弱決定木の誤分類率が50%を超えた場合でも、設定した最大木数に達するまで重みを反転させずに無限に学習を続ける。"
+        ],
+        answer: 0,
+        point: "AdaBoostは「深さ1の木」「誤分類データの重み増加」「性能の良い木ほど高い貢献度 $\\alpha_t$ で重み付き投票」が特徴です。",
+        explanation: "AdaBoostでは初期重み $1/N$ から始め、深さ1の弱決定木を順に訓練します。誤分類されたサンプルは次回の重みが増加し、損失（重み付き誤分類率）が小さい優秀な弱決定木ほど大きな貢献度 $\\alpha$ を持って最終予測に寄与します。"
+      },
+
+      // --- 第11回：GBDT・XGBoost ---
+      {
+        session: "第11回：勾配ブースティング決定木（GBDT・XGBoost）",
+        question: "AdaBoostと比較した際のGBDT（勾配ブースティング決定木）の基本的なアプローチとして、最も適切なものはどれですか。",
+        options: [
+          "各弱決定木は前の段階の予測値と実測値の差（残差・損失関数の負の勾配）を出力するように訓練され、それに共通の学習率を掛けて前の予測値に足し合わせて更新する。",
+          "各弱決定木は常に深さ1に固定され、目的変数そのものを直接予測した結果を貢献度で重み付き平均する。",
+          "各弱決定木は独立したブートストラップサンプルから並列に訓練され、前の木の誤差を次の木が引き継ぐことはない。",
+          "GBDTは分類タスク専用に開発されたアルゴリズムであり、住宅価格などの回帰タスクには利用できない。"
+        ],
+        answer: 0,
+        point: "AdaBoostが「データの重み」を更新するのに対し、GBDTは「予測の誤差（残差＝負の勾配）」を次の木で予測し、学習率を掛けて足し込んでいきます。",
+        explanation: "GBDTでは、初期予測値（回帰なら目的変数の平均）に対し、各弱決定木が「現在の予測と正解のズレ（負の勾配／残差）」を学習します。その出力に学習率（0.01〜0.3程度）を掛けて順次加算することで、少しずつ正解へ近づけます。"
+      },
+      {
+        session: "第11回：勾配ブースティング決定木（GBDT・XGBoost）",
+        question: "GBDTにおいて、損失関数に「残差平方和の1/2」を用いた場合の回帰モデルの初期予測値と、各リーフの出力値として正しいものはどれですか。",
+        options: [
+          "初期予測値は訓練データの目的変数の平均値であり、各リーフの出力値はそのリーフに属する残差の平均値となる。",
+          "初期予測値は常に0であり、各リーフの出力値はそのリーフに属する目的変数の最大値となる。",
+          "初期予測値は目的変数の分散であり、各リーフの出力値はそのリーフに属するサンプル数の合計となる。",
+          "初期予測値は目的変数の中央値であり、各リーフの出力値は常に学習率と同じ定数になる。"
+        ],
+        answer: 0,
+        point: "損失 $L = \\frac{1}{2}\\sum (y_i - \\theta)^2$ を最小化する $\\theta$ が目的変数の平均値であり、各リーフの損失を最小化する出力値 $\\gamma$ もリーフ内残差の平均になります。",
+        explanation: "残差平方和の1/2を損失関数とする場合、最初の予測値 $f_0$ は全訓練データの $y$ の平均値となり、以降の弱決定木の各リーフノードでは、そのリーフに落ちたデータの残差の平均値を出力することで損失を最も減少させます。"
+      },
+      {
+        session: "第11回：勾配ブースティング決定木（GBDT・XGBoost）",
+        question: "GBDTの分類器において、アンサンブル全体が直接加算して更新している値 $f_m(x_i)$ と、最終的な確率の求め方として正しいものはどれですか。",
+        options: [
+          "アンサンブル全体は「対数オッズ（ログオッズ）」を予測・更新しており、最終的にシグモイド関数に通すことで0〜1の確率へ変換する。",
+          "アンサンブル全体は0〜1の確率そのものを直接足し合わせて更新しており、最後に最小値0・最大値1で切り捨てる。",
+          "アンサンブル全体は残差平方和を予測しており、最後にステップ関数で0か1の整数へ丸める。",
+          "アンサンブル全体はKLダイバージェンスを予測しており、最後にソフトマックス関数で平均値をとる。"
+        ],
+        answer: 0,
+        point: "確率を直接足し引きすると0〜1の範囲を超えてしまうため、マイナス無限大〜プラス無限大の値をとれる「対数オッズ」を更新し、最後にシグモイド関数で確率に戻します。",
+        explanation: "GBDT分類器では負の対数尤度を対数オッズの関数として扱い、初期値も陽性割合の対数オッズとします。各木が負の勾配（$y_i - p_i$）に基づく出力値 $\\gamma$ を対数オッズに加算し、最後にシグモイド関数で確率へ変換します。"
+      },
+      {
+        session: "第11回：勾配ブースティング決定木（GBDT・XGBoost）",
+        question: "GBDTで弱決定木を増やしすぎた際の過学習を防ぐ手法「Early Stopping（早期停止）」の仕組みとして、最も適切なものはどれですか。",
+        options: [
+          "訓練データの一部を検証用データとして確保し、一定のイテレーション数の間、検証データに対する精度改善が見られなくなった時点で木の追加を打ち切る。",
+          "訓練データの誤差が完全に0になるまで弱決定木を追加し続けたあと、精度の低い木をランダムに半分削除する。",
+          "学習率をイテレーションごとに10倍ずつ増やしていき、損失が発散した瞬間に訓練を強制終了する。",
+          "すべての弱決定木のmax_depthを自動的に100へ引き上げ、1本の木だけで学習を完了させる。"
+        ],
+        answer: 0,
+        point: "scikit-learnでは `validation_fraction` で検証データの割合を指定し、`n_iter_no_change` で「何回改善しなかったら止めるか」を設定します。",
+        explanation: "Early Stoppingは、訓練中の検証スコアを監視し、指定回数（`n_iter_no_change`）連続で一定以上の改善が見られなければそれ以上木を増やさずに学習を停止する手法で、不要な木の追加による過学習を効果的に防ぎます。"
+      },
+      {
+        session: "第11回：勾配ブースティング決定木（GBDT・XGBoost）",
+        question: "XGBoostが通常のGBDTを拡張してモデルの性能向上・過学習抑制を実現するために導入している工夫として、最も適切なものはどれですか。",
+        options: [
+          "損失関数にリーフノード数 $T$ とリーフ出力値 $\\mathbf{w}$ の大きさに対する正則化項を追加し、さらにノード分割時にカラムサンプリングを行う。",
+          "すべての特徴量を1次元に圧縮してから線形回帰のみで予測を行い、決定木を一切使わないようにしている。",
+          "正則化項を完全に排除し、学習率を常に1.0に固定することで訓練誤差が0になるまで学習させる。",
+          "欠損値を含む行を自動的にすべて削除するリストワイズ法のみを採用し、欠損データの学習を禁止している。"
+        ],
+        answer: 0,
+        point: "「XGBoost ＝ GBDT ＋ 正則化（リーフ数 $\\gamma T$ とリーフ出力値のL2正則化 $\\frac{1}{2}\\lambda\\|\\mathbf{w}\\|^2$）＋ カラムサンプリング」と押さえましょう。",
+        explanation: "XGBoostでは、木の複雑さ（リーフ数）やリーフ出力値の過大な更新を抑える正則化項を損失関数に組み込み、さらにランダムフォレストのようなカラムサンプリングを導入することで、高い汎化性能と高速化を実現しています。"
+      },
+
+      // --- 第12回：教師なし学習のクラスタリング ---
+      {
+        session: "第12回：教師なし学習のクラスタリング",
+        question: "教師なし学習の代表的なタスクとその特徴に関する説明として、最も適切なものはどれですか。",
+        options: [
+          "目的変数（正解ラベル）を持たず、特徴量のみからデータのパターンを自動で見つけ、クラスタリング・次元削減・異常検知などに活用される。",
+          "人間が作成した正解ラベル付きデータから分類境界を学習し、テストデータの正解率（Accuracy）を100%にすることを目的とする。",
+          "常に人間の直感と完全に一致するグループ分けを出力するため、結果の意味を人間が解釈する必要はない。",
+          "環境に対して行動を起こして得られる報酬を最大化するように試行錯誤する強化学習とまったく同じ手法である。"
+        ],
+        answer: 0,
+        point: "教師なし学習は「正解（目的変数）なし」でデータ構造を抽出します。得られたクラスタの意味づけは人間が行う必要があります。",
+        explanation: "教師なし学習には目的変数がなく、特徴量だけから自動でグルーピング（クラスタリング）、情報圧縮（次元削減）、通常パターンからの乖離検出（異常検知）などを行います。クラスタの業務上の意味は分析者が解釈します。"
+      },
+      {
+        session: "第12回：教師なし学習のクラスタリング",
+        question: "非階層化クラスタリングの代表手法である「k-means法」の訓練アルゴリズムの流れとして、最も適切なものはどれですか。",
+        options: [
+          "事前に指定したクラスタ数 $k$ 個の初期中心を決め、「各データを最も近い中心のクラスタに割り当てる」と「クラスタ内データの平均座標で中心を更新する」を変化がなくなるまで繰り返す。",
+          "アルゴリズムが最適なクラスタ数 $k$ を自動的に決定し、各クラスタの中央値を使って1回だけデータを分割して終了する。",
+          "すべてのデータを1つの大きなクラスタにまとめたあと、最も距離が遠いデータ同士を順番に削除していく。",
+          "各データ点が全クラスタに属する確率をソフトマックス関数で計算し、KLダイバージェンスを最大化する。"
+        ],
+        answer: 0,
+        point: "クラスタ数 $k$ は人間が事前指定し、「最近傍中心への割り当て」と「クラスタ内平均への中心移動」を反復します（これがクラスタ内変動の最小化に対応）。",
+        explanation: "k-means法は、人が指定した $k$ 個の中心を初期配置し、ユークリッド距離が最も近い中心へのデータ割り当てと、割り当てられたデータの平均値による中心更新を、中心が動かなくなるまで繰り返すアルゴリズムです。"
+      },
+      {
+        session: "第12回：教師なし学習のクラスタリング",
+        question: "k-means法において初期中心の選び方を工夫する「k-means++」が解決しようとしている課題は何ですか。",
+        options: [
+          "初期中心が特定の場所に偏って選ばれることで不自然な局所解に収束してしまう問題を防ぐため、既に選ばれた中心から遠いデータほど次の初期中心に選ばれやすくする。",
+          "クラスタ数 $k$ を人間が指定しなくても自動的に0〜100の間から最適値を見つけ出す。",
+          "ユークリッド距離の代わりに必ずマンハッタン距離を使うように強制し、計算時間を100分の1に短縮する。",
+          "特徴量のスケーリング（標準化・正規化）をまったく行わなくても、単位の違いによる影響を完全に無効化する。"
+        ],
+        answer: 0,
+        point: "通常のランダム初期化では初期中心が隅に固まると悪い局所解に陥りやすいため、k-means++では遠い点を確率的に優先して分散配置します。",
+        explanation: "k-means法は初期中心の位置によって最終結果が大きく変わり、局所解に陥ることがあります。k-means++は2つ目以降の初期中心を「既存中心からの距離が遠いデータほど高い確率」で選ぶことで、初期中心を適切に分散させます。"
+      },
+      {
+        session: "第12回：教師なし学習のクラスタリング",
+        question: "k-means法を実行する前に、年齢（18〜60）と購入金額（10万〜300万）のような特徴量を標準化（スケーリング）すべき理由は何ですか。",
+        options: [
+          "k-means法はデータ間の距離に基づいてクラスタリングするため、スケールが大きい特徴量（購入金額）の影響だけが極端に強くなり、直感に反する結果になるのを防ぐため。",
+          "特徴量を標準化しないと、k-means法の損失関数であるクラスタ内変動が負の値になりエラーが発生するため。",
+          "標準化を行うことで、k-means法が自動的に階層化クラスタリング（デンドログラム）へ変換されるため。",
+          "標準化を行うとすべての特徴量の相関係数が0になり、クラスタ数が自動的に3に決まるため。"
+        ],
+        answer: 0,
+        point: "距離ベースのアルゴリズム（k-means、SVM、PCAなど）では、数値の桁が大きい特徴量が距離計算を支配してしまうためスケーリングが不可欠です。",
+        explanation: "k-means法はユークリッド距離で近さを測るため、値の幅が大きい変数（例：購入金額）の差が距離の大半を占めてしまい、年齢などの情報が無視されます。事前に標準化・正規化でスケールを揃えることが重要です。"
+      },
+      {
+        session: "第12回：教師なし学習のクラスタリング",
+        question: "凝集型（ボトムアップ型）の階層化クラスタリングとその可視化である「デンドログラム」の説明として、最も適切なものはどれですか。",
+        options: [
+          "各データを1つのクラスタとした状態から距離の近いクラスタ同士を順次統合していき、デンドログラムでは横軸にデータ点、縦軸にクラスタ間距離をとって統合順序を表す。",
+          "全データを1つのクラスタとした状態から開始し、デンドログラムでは横軸に正解率、縦軸に学習率をとって表示する。",
+          "クラスタ同士の統合方法（単連結法・最長連結法・群平均法・ウォード法）を変えても、デンドログラムの形状は常に完全に一致する。",
+          "事前にクラスタ数 $k$ を1つだけ指定しなければ実行できず、階層構造を後から確認することはできない。"
+        ],
+        answer: 0,
+        point: "凝集型は個々のデータから出発して近いもの同士を合体させ、1つのクラスタになるまで続けます。統合基準（ウォード法など）により結果が変わります。",
+        explanation: "凝集型階層化クラスタリングでは、最初はデータ数分のクラスタがあり、最も近いペアを統合して1つになるまで繰り返します。デンドログラム（樹形図）の縦軸の高さが統合時のクラスタ間距離を表し、任意の高さで切ることで好みのクラスタ数を得られます。"
+      },
+
+      // --- 第13回：次元削減（PCA・t-SNE） ---
+      {
+        session: "第13回：次元削減（PCA・t-SNE）",
+        question: "主成分分析（PCA）による次元削減の基本的な仕組みとして、最も適切なものはどれですか。",
+        options: [
+          "データを射影した後の分散（ばらつき）が最大になる方向へ新しい直交軸（主成分）を取り直し、その軸上へデータを垂直に射影して低次元座標を得る。",
+          "射影後のデータの分散が最小（0）になる直線を探し、すべてのデータを1点に集約することで次元を削減する。",
+          "各データ点間のKLダイバージェンスを勾配降下法で最小化しながら、低次元空間上でランダム配置した点を少しずつ移動させる。",
+          "目的変数との相関係数が最も高い元の特徴量だけをそのまま残し、他の特徴量をすべて削除する特徴量選択手法である。"
+        ],
+        answer: 0,
+        point: "PCAは「元のデータの情報量＝ばらつき（分散）」と捉え、分散が最大になる直交軸（第1主成分、第2主成分…）へ射影します。",
+        explanation: "PCAでは、まずデータの平均が原点になるよう中心化し、射影後の座標の分散が最大となる方向（第一主成分）を求めます。第二主成分以降は前の主成分と直交する方向で分散が最大となる軸を選び、情報を保ったまま次元を圧縮します。"
+      },
+      {
+        session: "第13回：次元削減（PCA・t-SNE）",
+        question: "PCAの「寄与率」および「累積寄与率」に関する説明として、最も適切なものはどれですか。",
+        options: [
+          "寄与率は各主成分の分散が全主成分の分散の合計に占める割合（0〜1）であり、全主成分の寄与率を合計すると必ず1.0になる。",
+          "寄与率は第一主成分が常に最小となり、第二主成分、第三主成分と進むにつれて必ず大きくなっていく。",
+          "累積寄与率は0から100の整数値をとり、次元削減後に失われたノイズの割合のみを表している。",
+          "特徴量のスケーリングを行わない場合でも、すべての主成分の寄与率は必ず均等に配分される。"
+        ],
+        answer: 0,
+        point: "寄与率は「その主成分が元データの情報を何%説明できているか」を表す指標で、第一主成分が最も大きく、全主成分の和は1.0（100%）です。",
+        explanation: "PCAでは分散が大きい順に第一主成分、第二主成分…と決まるため、寄与率もその順に大きくなります。全主成分の分散の合計に対する各主成分の分散の比率が寄与率であり、すべて足すと1.0になります。"
+      },
+      {
+        session: "第13回：次元削減（PCA・t-SNE）",
+        question: "主成分分析（PCA）の制約（弱点）として、講義で挙げられていないものはどれですか。",
+        options: [
+          "学習済みPCAモデルを使って、後から与えられた未知のテストデータに `transform()` で同じ次元変換を適用することができない。",
+          "直線軸への射影を用いるため、非線形な構造を持つデータの関係性をうまく保持できない場合がある。",
+          "外れ値や異常値が含まれていると、射影後の分散を大きくしようとして主成分の軸が外れ値に引きずられる。",
+          "削減後の新しい軸（主成分）は元の特徴量が混ざり合ったものになるため、軸の具体的な意味の解釈が難しくなる。"
+        ],
+        answer: 0,
+        point: "PCAは「新しい軸（変換行列）」を学習するため未知データにも `transform()` できますが、t-SNEは軸を学習しないため未知データへの変換ができません。",
+        explanation: "PCAの4つの制約は①非線形データに弱い、②外れ値・異常値に弱い、③スケールの違いに弱い、④軸の解釈が難しい、です。PCAは軸を学習するため未知データへの `transform()` が可能（できないのはt-SNEの特徴）です。"
+      },
+      {
+        session: "第13回：次元削減（PCA・t-SNE）",
+        question: "次元削減手法「t-SNE」の主な目的およびPCAとの違いに関する説明として、最も適切なものはどれですか。",
+        options: [
+          "主に高次元データを2次元・3次元で可視化するための非線形手法であり、データ全体の分散よりも局所的なデータ間の類似度（距離関係）の保持を重視する。",
+          "線形回帰やSVMの訓練時間を短縮するための線形な特徴量削減手法であり、学習済みモデルで新規テストデータも高速に変換できる。",
+          "外れ値や特徴量のスケールにまったく影響を受けず、ハイパーパラメータの調整も一切不要な手法である。",
+          "高次元空間の複雑な多様体（スイスロールなど）の大域的な形状に沿った距離を常に完璧に展開できる。"
+        ],
+        answer: 0,
+        point: "t-SNEは「高次元データの可視化専用」の非線形手法で、局所構造の保持に優れますが、学習に使ったデータ以外への変換（transform）はできません。",
+        explanation: "t-SNEは高次元空間でのデータ間の局所的な類似度を低次元空間上で再現する非線形可視化手法です。PCAと異なり新しい軸を作るわけではないため、訓練データ以外への適用（`transform`）はできず、`fit_transform` で一括変換します。"
+      },
+      {
+        session: "第13回：次元削減（PCA・t-SNE）",
+        question: "t-SNEのアルゴリズムにおいて、高次元空間の類似度計算で各データ点 $x_i$ の標準偏差 $\\sigma_i$ を決める際に使われるハイパーパラメータは何ですか。",
+        options: [
+          "perplexity（各データ点の近傍として平均的に何個程度のデータを考慮するかを調整するパラメータ）",
+          "n_estimators（構築する弱決定木の総数を指定するパラメータ）",
+          "max_depth（決定木の分岐の最大の深さを制限するパラメータ）",
+          "validation_fraction（早期停止の判定用に確保する検証データの割合）"
+        ],
+        answer: 0,
+        point: "perplexityは $2^{H(P_i)}$ で定義され、局所構造と大域構造のどちらを重視するかを調整します。結果が敏感に変わるため複数試す必要があります。",
+        explanation: "t-SNEではデータの密度に応じて各点ごとに標準偏差 $\\sigma_i$ を調整するため、確率分布のエントロピーを解釈しやすく変換した `perplexity` を指定します。perplexityの値によって可視化結果が大きく変わるため、複数試して比較することが重要です。"
+      },
+
+      // --- 第14回：機械学習プロジェクトの実践準備 ---
+      {
+        session: "第14回：機械学習プロジェクトの実践準備",
+        question: "t-SNEのアルゴリズムにおいて、低次元空間でのデータ間類似度の計算に正規分布ではなく「自由度1のt分布」を用いる理由は何ですか。",
+        options: [
+          "裾野が広いt分布を使うことで、高次元空間で近いデータは低次元でより近くに、遠いデータはより遠くに配置し、データが中央に密集しすぎるのを防ぐため。",
+          "自由度1のt分布を使うと計算コストが完全にゼロになり、数百万件のデータでも1秒未満で処理が終わるため。",
+          "t分布を使うことで、低次元空間のデータ配置から元の高次元空間の座標へ完全に逆変換できるようになるため。",
+          "正規分布では類似度が負の値になってしまうのに対し、自由度1のt分布は常に1以上の整数値を返すため。"
+        ],
+        answer: 0,
+        point: "高次元空間では点同士の相対距離が近くなりやすいため、裾野の広いt分布を使って低次元空間でクラスタ間をしっかり引き離します。",
+        explanation: "自由度1のt分布は正規分布よりも裾野が広いため、高次元空間と同じ類似度を再現しようとしたとき、遠いデータ同士は低次元空間でより離れた位置に配置されます。これにより低次元空間での密集（混雑問題）を緩和できます。"
+      },
+      {
+        session: "第14回：機械学習プロジェクトの実践準備",
+        question: "機械学習プロジェクトを進める際の3つの基本フェーズ（ビジネス理解・データ収集加工・モデル構築評価）に関する説明として、最も適切なものはどれですか。",
+        options: [
+          "最初にビジネス理解で目的・タスク・業務フロー・必要精度を明確にし、モデル構築・評価の過程でも必要に応じてデータ収集・加工へ戻りながら反復改善する。",
+          "ビジネス理解はすべてのモデル構築とテスト評価が終わった最終段階で行い、一度決めた前処理へ後から戻ることは禁止されている。",
+          "テストデータは探索的データ分析（EDA）やハイパーパラメータ調整に何度も使用し、テスト精度が最大になるように特徴量を作り込む。",
+          "機械学習モデルを構築することが最終目的であるため、業務フローでの使い方や最低限必要な精度目標は事前に決める必要はない。"
+        ],
+        answer: 0,
+        point: "「テストデータは最終評価にのみ使い、EDAや改善には使わない（訓練データのみで行う）」ことと、「改善サイクルは反復的である」ことが重要です。",
+        explanation: "実務のプロジェクトでは、最初にビジネス理解で課題や達成目標を定義し、訓練データのみを用いてEDA・データクリーニングを行います。モデル構築後も誤差分析を通じてデータ加工や特徴量設計へ何度も立ち返りながら改善します。"
+      },
+      {
+        session: "第14回：機械学習プロジェクトの実践準備",
+        question: "データクリーニングにおける欠損値処理の考え方として、最も適切なものはどれですか。",
+        options: [
+          "欠損行の単純削除（リストワイズ法）はデータ減少や分布の歪みを招くため原則避け、中央値などでの代入に加えて欠損フラグ（indicator）を追加する方法などが有効である。",
+          "平均値による単独代入はどのようなデータ分布でも一切歪みを生じさせないため、常に最良の欠損値処理である。",
+          "欠損値を含む行は、データ件数が10件しかなくても無条件にリストワイズ法ですべて削除するのが鉄則である。",
+          "IterativeImputerは計算コストが極めて低く高速なため、数千万件の大規模データでも一瞬で完了する。"
+        ],
+        answer: 0,
+        point: "欠損そのものに意味がある場合（例：未記入＝所得が高い/低いなど）は、`SimpleImputer(add_indicator=True)` で欠損フラグを残すことで精度向上につながります。",
+        explanation: "リストワイズ削除はデータ数の減少や分布の歪みを引き起こすため限定的に使います。また、平均値の単独代入は分布を歪めやすい一方、中央値代入に欠損有無の0/1フラグ（`add_indicator=True`）を加えると、欠損のパターンも学習できます。"
+      },
+      {
+        session: "第14回：機械学習プロジェクトの実践準備",
+        question: "カテゴリカルデータの数値変換における「One-Hotエンコーディング」と「ラベルエンコーディング」の使い分けとして、最も適切なものはどれですか。",
+        options: [
+          "順序のないカテゴリに大小関係を与えると誤学習する線形回帰やSVMにはOne-Hotエンコーディング、閾値で分割する決定木・GBDT系にはラベルエンコーディングが適している。",
+          "線形回帰やSVMには必ずラベルエンコーディングを使い、決定木やGBDT系には必ずOne-Hotエンコーディングを使わなければならない。",
+          "One-Hotエンコーディングはカテゴリ数が1万種類あっても列数が1列しか増えないため、メモリ消費が最も少ない。",
+          "ラベルエンコーディングを使えば、テストデータにのみ存在する未知のカテゴリが出現しても自動的にエラーなく平均値へ変換される。"
+        ],
+        answer: 0,
+        point: "アルゴリズムの特性（大小関係を数値の距離として扱う線形・距離系か、閾値で分割するツリー系か）に合わせてエンコーディングを選びます。",
+        explanation: "ラベルエンコーディング（0, 1, 2...）は数値の大小が生じるため、線形モデルやSVMでは存在しない順序関係を学習してしまいます。一方、決定木やGBDTは閾値分割を行うためラベルエンコーディングがうまく機能し、列数増加も防げます。"
+      },
+      {
+        session: "第14回：機械学習プロジェクトの実践準備",
+        question: "scikit-learnの `Pipeline` および `ColumnTransformer` を用いて前処理パイプラインを構築する利点として、最も適切なものはどれですか。",
+        options: [
+          "数値データとカテゴリカルデータで異なる前処理を分岐してまとめられ、訓練データで学習（fit）した変換基準をテストデータへ漏れなく同一手順で適用（transform）できる。",
+          "パイプラインを使うと、すべてのアルゴリズムのハイパーパラメータが自動的にベイズ最適化され、決定係数が必ず0.9以上になる。",
+          "訓練データとテストデータを結合してから同時にfit_transform()を実行することで、テストデータの情報を訓練にリークさせられる。",
+          "自作の変換ステップを組み込むことは一切できず、scikit-learn標準のクラスのみを直列につなぐことしかできない。"
+        ],
+        answer: 0,
+        point: "パイプライン化により、コードの見通しが良くなるだけでなく、訓練データの統計量（中央値など）を使ったテストデータへの一貫した変換が保証されます。",
+        explanation: "`ColumnTransformer` で列ごとに異なる前処理（数値の欠損補完、カテゴリのエンコーディングなど）を定義し、`Pipeline` で自作変換ステップ（`BaseEstimator`, `TransformerMixin` 継承）も含めて一体化することで、訓練・検証・テストで同じ前処理を安全に再現できます。"
+      },
+
+      // --- 第15回：モデル性能改善と自動化 ---
+      {
+        session: "第15回：モデル性能改善と自動化",
+        question: "機械学習プロジェクトの初期段階で「ベースラインモデル」を構築する主な目的として、最も適切なものはどれですか。",
+        options: [
+          "複雑な調整を行わずにタスクの難易度を把握するとともに、誤差分析を通じて今後の改善施策の優先度を決める基準を作ること。",
+          "最初からすべての特徴量エンジニアリングとベイズ最適化を詰め込み、プロジェクトの最終納品モデルを一発で完成させること。",
+          "テストデータの正解ラベルを特徴量として入力し、理論上の最高精度（100%）を確認すること。",
+          "最も計算時間が長く複雑なディープラーニングモデルを構築し、サーバーの限界負荷をテストすること。"
+        ],
+        answer: 0,
+        point: "ベースラインモデルは「改善の出発点となる基準」であり、タスクの難易度見積もりと誤差分析のために最低限の前処理と標準的なモデルで素早く作ります。",
+        explanation: "ベースラインモデルは、デフォルト設定に近い実績あるモデル（GBDTなど）と最低限のデータクリーニングで構築します。これにより問題の難易度を早期に把握し、改善施策の効果を定量的に比較する基準が得られます。"
+      },
+      {
+        session: "第15回：モデル性能改善と自動化",
+        question: "ベースラインモデル構築後に行う「誤差分析」の主な目的として、最も適切なものはどれですか。",
+        options: [
+          "予測が大きく外れているデータの傾向や特徴量との関係を可視化・分析し、適用すべきデータクリーニングや特徴量エンジニアリングの施策を確定すること。",
+          "訓練データの誤差が最も大きいデータをすべて削除して、見かけ上の訓練精度だけを1.0に近づけること。",
+          "テストデータの予測誤差を1件ずつ確認し、テストデータに合わせてモデルの手動ルールを書き加えること。",
+          "すべての特徴量の値を0に置き換えて、どの特徴量が最も計算時間を消費しているかだけを計測すること。"
+        ],
+        answer: 0,
+        point: "誤差分析は訓練データ（または交差検証の予測結果）を用いて行い、外れ値削除の可否や新しい特徴量作成・後処理の仮説を検証します。",
+        explanation: "誤差分析では、実測値と予測値の誤差が大きいデータを調べます。講義の例では、誤差分析を通じて `median_age` の異常値削除の有効性や、住宅価格上限（500,001）を超える予測値の後処理（上限値への置換）などを確定させました。"
+      },
+      {
+        session: "第15回：モデル性能改善と自動化",
+        question: "ハイパーパラメータチューニングにおける「グリッドサーチ」と「ランダムサーチ」の比較として、最も適切なものはどれですか。",
+        options: [
+          "グリッドサーチは指定した候補の全組み合わせをしらみつぶしに試すため範囲が広いと計算量が膨大になるが、ランダムサーチは確率分布からサンプリングするため広い範囲を効率的に探索しやすい。",
+          "グリッドサーチは過去の試行結果を学習して次の候補を賢く選ぶ手法であり、ランダムサーチはすべての組み合わせを必ず全探索する手法である。",
+          "ランダムサーチは試行回数をどれだけ増やしても同じ組み合わせしか試さないため、グリッドサーチより常に精度が低くなる。",
+          "グリッドサーチもランダムサーチも、交差検証（CV）と組み合わせて使うことはできず、常に訓練データの精度のみで評価する。"
+        ],
+        answer: 0,
+        point: "グリッドサーチは探索空間が狭い場合に確実ですが、GBDTのようにパラメータが多く範囲が広い場合は、同じ試行回数でも広く探索できるランダムサーチが有効です。",
+        explanation: "グリッドサーチは格子状の全組み合わせを検証するため、パラメータ数が増えると計算時間が爆発し、似たような値の無駄な検証も増えます。ランダムサーチは指定回数だけ広い範囲からランダムに抽出するため、効率的に良い組み合わせを見つけやすい利点があります。"
+      },
+      {
+        session: "第15回：モデル性能改善と自動化",
+        question: "「ベイズ最適化（GPyOpt や Optuna などで利用）」を用いたハイパーパラメータチューニングが、グリッドサーチやランダムサーチと異なる最大の特徴は何ですか。",
+        options: [
+          "過去の試行（ハイパーパラメータと評価スコアの履歴）をもとに目的関数を近似し、次に高い性能が得られそうな有望な候補を優先的に選んで探索する点。",
+          "過去の試行結果を一切保存せず、毎回完全に独立した一様乱数だけでパラメータを決定する点。",
+          "ハイパーパラメータの探索範囲を人間が指定する必要がなく、宇宙上のあらゆる実数を無限回試して真の最適解を保証する点。",
+          "1回の試行につきモデルを訓練する必要がなく、データを読み込むだけで瞬時に最適なパラメータを解析的に計算する点。"
+        ],
+        answer: 0,
+        point: "グリッドサーチ・ランダムサーチは過去の試行履歴を活かしませんが、ベイズ最適化は「これまでの試行結果」から次の探索点を賢く絞り込みます。",
+        explanation: "ベイズ最適化は、既に試したパラメータと精度の観測値から目的関数を近似（ガウス過程など）し、より良いスコアが期待できる領域を優先して次の試行点を選びます。そのため少ない試行回数で効率よく高性能なパラメータに到達しやすくなります。"
+      },
+      {
+        session: "第15回：モデル性能改善と自動化",
+        question: "PyCaret などの「AutoML（自動機械学習）」に関する説明として、最も適切なものはどれですか。",
+        options: [
+          "ハイパーパラメータ調整だけでなく、欠損補完・エンコーディングなどの前処理や複数アルゴリズムの比較・選定までを自動化するが、万能ではなくビジネス理解や結果の検証は人が行う必要がある。",
+          "AutoMLを使えばビジネス課題の定義やデータ収集・ドメイン知識の検討もすべて不要になり、常に人間が作るモデルより100%高い精度が出る。",
+          "PyCaretの `compare_models()` は1つのアルゴリズムだけを使って学習を行う関数であり、複数モデルの比較はできない。",
+          "AutoMLは常に同じ乱数シードで完全に決定論的な動作をするため、再現性の確認は一切不要である。"
+        ],
+        answer: 0,
+        point: "AutoMLはワークフロー全体を効率化・自動化する強力なツールですが、目的設定・データ品質の担保・解釈や再現性の確認は引き続き重要です。",
+        explanation: "AutoMLは前処理・アルゴリズム比較・チューニング・評価を少ないコードで自動化できます。しかし、どの課題を解くかというビジネス理解や、適切なデータ準備、出力結果の妥当性・再現性の検証には人間の知識が不可欠です。"
+      }
+    ];
+
+    // 難易度別の問題文プレフィックス・調整関数（選択肢は毎回ランダムにシャッフル）
+    function shuffleOptions(questionObj) {
+      const indexedOptions = questionObj.options.map((text, idx) => ({
+        text,
+        isTarget: idx === questionObj.answer
+      }));
+
+      // Fisher-Yates シャッフル
+      for (let i = indexedOptions.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [indexedOptions[i], indexedOptions[j]] = [indexedOptions[j], indexedOptions[i]];
+      }
+
+      return {
+        ...questionObj,
+        options: indexedOptions.map((item) => item.text),
+        answer: indexedOptions.findIndex((item) => item.isTarget)
+      };
+    }
+
+    function buildQuestionSet(difficulty) {
+      return standardQuestions.map((q) => {
+        const shuffled = shuffleOptions(q);
+        if (difficulty === "basic") {
+          return {
+            ...shuffled,
+            question: "【基礎確認】" + shuffled.question
+          };
+        } else if (difficulty === "advanced") {
+          return {
+            ...shuffled,
+            question: "【発展演習】" + shuffled.question
+          };
+        }
+        return shuffled;
+      });
+    }
+
+    // =========================================================================
+    // 2. アプリケーション状態管理 & ローカルストレージ永続化
+    // =========================================================================
+    const STORAGE_KEY = "ml_intro_quiz_progress_9_15_v1";
+
+    let currentDifficulty = "standard";
+    let questions = [];
+    let currentIndex = 0;
+    let isCompleted = false;
+
+    // 各問題の回答状態:
+    // { selectedOption: number|null, isCorrect: boolean|null, reviewed: boolean }
+    let userStates = [];
+
+    function saveProgress() {
+      try {
+        const payload = {
+          currentDifficulty,
+          questions,
+          currentIndex,
+          isCompleted,
+          userStates,
+          updatedAt: Date.now()
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      } catch (err) {
+        console.warn("回答状況の保存に失敗しました:", err);
+      }
+    }
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return false;
+        const parsed = JSON.parse(raw);
+
+        if (
+          parsed &&
+          Array.isArray(parsed.questions) &&
+          parsed.questions.length === standardQuestions.length &&
+          Array.isArray(parsed.userStates) &&
+          parsed.userStates.length === standardQuestions.length &&
+          typeof parsed.currentIndex === "number" &&
+          parsed.currentIndex >= 0 &&
+          parsed.currentIndex < standardQuestions.length
+        ) {
+          currentDifficulty = parsed.currentDifficulty || "standard";
+          questions = parsed.questions;
+          currentIndex = parsed.currentIndex;
+          isCompleted = Boolean(parsed.isCompleted);
+          userStates = parsed.userStates;
+          return true;
+        }
+      } catch (err) {
+        console.warn("回答状況の復元に失敗しました:", err);
+      }
+      return false;
+    }
+
+    function initStates() {
+      userStates = questions.map(() => ({
+        selectedOption: null,
+        isCorrect: null,
+        reviewed: false
+      }));
+      currentIndex = 0;
+      isCompleted = false;
+    }
+
+    // =========================================================================
+    // 3. DOM要素の取得
+    // =========================================================================
+    const quizView = document.getElementById("quiz-view");
+    const reviewView = document.getElementById("review-view");
+    const resultView = document.getElementById("result-view");
+
+    const sessionSelector = document.getElementById("session-selector");
+    const progressBar = document.getElementById("progress-bar");
+    const btnResetProgress = document.getElementById("btn-reset-progress");
+    const resetModal = document.getElementById("reset-modal");
+    const btnCancelReset = document.getElementById("btn-cancel-reset");
+    const btnConfirmReset = document.getElementById("btn-confirm-reset");
+
+    const btnTransfer = document.getElementById("btn-transfer");
+    const transferModal = document.getElementById("transfer-modal");
+    const btnCloseTransfer = document.getElementById("btn-close-transfer");
+    const btnCopyCode = document.getElementById("btn-copy-code");
+    const copyStatusMsg = document.getElementById("copy-status-msg");
+    const importCodeInput = document.getElementById("import-code-input");
+    const btnImportCode = document.getElementById("btn-import-code");
+    const importStatusMsg = document.getElementById("import-status-msg");
+
+    const sessionTag = document.getElementById("session-tag");
+    const questionNumber = document.getElementById("question-number");
+    const statusTag = document.getElementById("status-tag");
+    const questionText = document.getElementById("question-text");
+    const optionsContainer = document.getElementById("options-container");
+    const answerFeedback = document.getElementById("answer-feedback");
+    const feedbackHeader = document.getElementById("feedback-header");
+    const feedbackBody = document.getElementById("feedback-body");
+
+    const btnPrev = document.getElementById("btn-prev");
+    const btnReview = document.getElementById("btn-review");
+    const btnNext = document.getElementById("btn-next");
+    const btnNextLabel = document.getElementById("btn-next-label");
+
+    const reviewQBadge = document.getElementById("review-q-badge");
+    const reviewQuestionText = document.getElementById("review-question-text");
+    const reviewCorrectAnswer = document.getElementById("review-correct-answer");
+    const reviewPointText = document.getElementById("review-point-text");
+    const reviewExplanationText = document.getElementById("review-explanation-text");
+    const btnBackToQuestion = document.getElementById("btn-back-to-question");
+
+    // =========================================================================
+    // 4. 画面描画・ロジック
+    // =========================================================================
+    function renderQuestion() {
+      quizView.classList.remove("hidden");
+      reviewView.classList.add("hidden");
+      resultView.classList.add("hidden");
+
+      const q = questions[currentIndex];
+      const state = userStates[currentIndex];
+
+      // ヘッダー・ステータス更新
+      sessionTag.textContent = q.session;
+      questionNumber.textContent = `第 ${currentIndex + 1} 問 / 全 ${questions.length} 問`;
+      progressBar.style.width = `${((currentIndex + 1) / questions.length) * 100}%`;
+
+      // ドロップダウン同期
+      const sessionStartIdx = Math.floor(currentIndex / 5) * 5;
+      sessionSelector.value = String(sessionStartIdx);
+
+      // 回答状態バッジ更新
+      if (state.reviewed) {
+        statusTag.textContent = "見直し済（不正解扱い）";
+        statusTag.className = "text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800";
+      } else if (state.selectedOption !== null) {
+        if (state.isCorrect) {
+          statusTag.textContent = "正解";
+          statusTag.className = "text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800";
+        } else {
+          statusTag.textContent = "不正解";
+          statusTag.className = "text-xs font-bold px-2.5 py-1 rounded-full bg-rose-100 text-rose-800";
+        }
+      } else {
+        statusTag.textContent = "未回答";
+        statusTag.className = "text-xs font-medium px-2.5 py-1 rounded-full bg-slate-200 text-slate-700";
+      }
+
+      // 問題文表示
+      questionText.textContent = q.question;
+
+      // 選択肢生成
+      optionsContainer.innerHTML = "";
+      const labels = ["A", "B", "C", "D"];
+
+      q.options.forEach((optText, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+
+        let baseStyle = "w-full text-left p-4 rounded-xl border-2 transition flex items-start gap-3.5 ";
+        let badgeStyle = "w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold flex-shrink-0 mt-0.5 ";
+
+        if (state.selectedOption === null) {
+          baseStyle += "border-slate-200 bg-white hover:border-indigo-400 hover:bg-indigo-50/40 text-slate-800";
+          badgeStyle += "bg-slate-100 text-slate-700";
+        } else {
+          if (idx === q.answer) {
+            baseStyle += "border-emerald-500 bg-emerald-50 text-emerald-950 font-medium";
+            badgeStyle += "bg-emerald-600 text-white";
+          } else if (idx === state.selectedOption && idx !== q.answer) {
+            baseStyle += "border-rose-400 bg-rose-50 text-rose-950";
+            badgeStyle += "bg-rose-600 text-white";
+          } else {
+            baseStyle += "border-slate-200 bg-slate-50/60 text-slate-500";
+            badgeStyle += "bg-slate-200 text-slate-600";
+          }
+        }
+
+        btn.className = baseStyle;
+        btn.innerHTML = `
+          <span class="${badgeStyle}">${labels[idx]}</span>
+          <span class="text-sm sm:text-base leading-relaxed">${optText}</span>
+        `;
+
+        btn.addEventListener("click", () => handleSelectOption(idx));
+        optionsContainer.appendChild(btn);
+      });
+
+      // 選択後の簡易フィードバック表示
+      if (state.selectedOption !== null) {
+        answerFeedback.classList.remove("hidden");
+        if (state.reviewed) {
+          answerFeedback.className = "mt-5 p-4 rounded-xl border border-amber-200 bg-amber-50 text-sm leading-relaxed";
+          feedbackHeader.className = "font-bold text-amber-800 flex items-center gap-2 mb-1";
+          feedbackHeader.innerHTML = `<i class="fa-solid fa-circle-info"></i> <span>見直し済みのため、この問題は間違いとしてカウントされます</span>`;
+          feedbackBody.textContent = q.explanation;
+        } else if (state.isCorrect) {
+          answerFeedback.className = "mt-5 p-4 rounded-xl border border-emerald-200 bg-emerald-50 text-sm leading-relaxed";
+          feedbackHeader.className = "font-bold text-emerald-800 flex items-center gap-2 mb-1";
+          feedbackHeader.innerHTML = `<i class="fa-solid fa-circle-check"></i> <span>正解です！</span>`;
+          feedbackBody.textContent = q.explanation;
+        } else {
+          answerFeedback.className = "mt-5 p-4 rounded-xl border border-rose-200 bg-rose-50 text-sm leading-relaxed";
+          feedbackHeader.className = "font-bold text-rose-800 flex items-center gap-2 mb-1";
+          feedbackHeader.innerHTML = `<i class="fa-solid fa-circle-xmark"></i> <span>不正解です（正解：${labels[q.answer]}）</span>`;
+          feedbackBody.textContent = q.explanation;
+        }
+      } else {
+        answerFeedback.classList.add("hidden");
+      }
+
+      // ナビゲーションボタン制御
+      btnPrev.disabled = (currentIndex === 0);
+      btnNextLabel.textContent = (currentIndex === questions.length - 1) ? "結果を見る" : "次へ";
+    }
+
+    // 選択肢タップ時の処理
+    function handleSelectOption(optIdx) {
+      const q = questions[currentIndex];
+      const state = userStates[currentIndex];
+
+      if (state.selectedOption === null) {
+        state.selectedOption = optIdx;
+        if (state.reviewed) {
+          state.isCorrect = false;
+        } else {
+          state.isCorrect = (optIdx === q.answer);
+        }
+      } else {
+        state.selectedOption = optIdx;
+      }
+      saveProgress();
+      renderQuestion();
+    }
+
+    // 「見直し」ボタンタップ時の処理
+    function handleReviewClick() {
+      const q = questions[currentIndex];
+      const state = userStates[currentIndex];
+      const labels = ["A", "B", "C", "D"];
+
+      // 見直しをタップした場合は間違いにカウント
+      state.reviewed = true;
+      state.isCorrect = false;
+      saveProgress();
+
+      // 解説画面の内容をセット
+      reviewQBadge.textContent = `第 ${currentIndex + 1} 問`;
+      reviewQuestionText.textContent = q.question;
+      reviewCorrectAnswer.textContent = `${labels[q.answer]}. ${q.options[q.answer]}`;
+      reviewPointText.textContent = q.point;
+      reviewExplanationText.textContent = q.explanation;
+
+      // ビュー切り替え
+      quizView.classList.add("hidden");
+      resultView.classList.add("hidden");
+      reviewView.classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // 全問終了後の結果表示
+    function showResults() {
+      isCompleted = true;
+      saveProgress();
+
+      quizView.classList.add("hidden");
+      reviewView.classList.add("hidden");
+      resultView.classList.remove("hidden");
+      progressBar.style.width = "100%";
+
+      let correctCount = 0;
+      let reviewedCount = 0;
+
+      userStates.forEach((st) => {
+        if (st.reviewed) {
+          reviewedCount++;
+        } else if (st.isCorrect === true) {
+          correctCount++;
+        }
+      });
+
+      const wrongCount = questions.length - correctCount;
+
+      document.getElementById("score-correct").textContent = `${correctCount} 問`;
+      document.getElementById("score-wrong").textContent = `${wrongCount} 問`;
+      document.getElementById("score-reviewed").textContent = `${reviewedCount} 問`;
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // =========================================================================
+    // 5. イベントリスナー設定
+    // =========================================================================
+    btnPrev.addEventListener("click", () => {
+      if (currentIndex > 0) {
+        currentIndex--;
+        isCompleted = false;
+        saveProgress();
+        renderQuestion();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    });
+
+    btnReview.addEventListener("click", () => {
+      handleReviewClick();
+    });
+
+    btnBackToQuestion.addEventListener("click", () => {
+      renderQuestion();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    btnNext.addEventListener("click", () => {
+      if (currentIndex < questions.length - 1) {
+        currentIndex++;
+        saveProgress();
+        renderQuestion();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else {
+        showResults();
+      }
+    });
+
+    sessionSelector.addEventListener("change", (e) => {
+      currentIndex = Number(e.target.value);
+      isCompleted = false;
+      saveProgress();
+      renderQuestion();
+    });
+
+    // リセットボタンと確認モーダル
+    btnResetProgress.addEventListener("click", () => {
+      resetModal.classList.remove("hidden");
+    });
+
+    btnCancelReset.addEventListener("click", () => {
+      resetModal.classList.add("hidden");
+    });
+
+    resetModal.addEventListener("click", (e) => {
+      if (e.target === resetModal) {
+        resetModal.classList.add("hidden");
+      }
+    });
+
+    btnConfirmReset.addEventListener("click", () => {
+      resetModal.classList.add("hidden");
+      questions = buildQuestionSet(currentDifficulty);
+      initStates();
+      saveProgress();
+      renderQuestion();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    // 引き継ぎモーダル操作
+    btnTransfer.addEventListener("click", () => {
+      copyStatusMsg.classList.add("hidden");
+      importStatusMsg.classList.add("hidden");
+      importCodeInput.value = "";
+      transferModal.classList.remove("hidden");
+    });
+
+    btnCloseTransfer.addEventListener("click", () => {
+      transferModal.classList.add("hidden");
+    });
+
+    transferModal.addEventListener("click", (e) => {
+      if (e.target === transferModal) {
+        transferModal.classList.add("hidden");
+      }
+    });
+
+    btnCopyCode.addEventListener("click", () => {
+      try {
+        const exportObj = {
+          v: 1,
+          d: currentDifficulty,
+          i: currentIndex,
+          c: isCompleted,
+          q: questions.map((q) => ({ o: q.options, a: q.answer })),
+          s: userStates
+        };
+        const jsonStr = JSON.stringify(exportObj);
+        const encoded = btoa(unescape(encodeURIComponent(jsonStr)));
+
+        const tempArea = document.createElement("textarea");
+        tempArea.value = encoded;
+        document.body.appendChild(tempArea);
+        tempArea.select();
+        document.execCommand("copy");
+        document.body.removeChild(tempArea);
+
+        copyStatusMsg.textContent = "引き継ぎコードをコピーしました！メモ帳等に貼り付けて別端末へ送れます。";
+        copyStatusMsg.classList.remove("hidden");
+      } catch (err) {
+        copyStatusMsg.textContent = "コピーに失敗しました。もう一度お試しください。";
+        copyStatusMsg.classList.remove("hidden");
+      }
+    });
+
+    btnImportCode.addEventListener("click", () => {
+      try {
+        const rawCode = importCodeInput.value.trim();
+        if (!rawCode) {
+          importStatusMsg.textContent = "引き継ぎコードを入力してください。";
+          importStatusMsg.className = "text-xs text-rose-600 font-semibold mt-2 text-center";
+          importStatusMsg.classList.remove("hidden");
+          return;
+        }
+        const jsonStr = decodeURIComponent(escape(atob(rawCode)));
+        const data = JSON.parse(jsonStr);
+
+        if (
+          data &&
+          Array.isArray(data.q) &&
+          data.q.length === standardQuestions.length &&
+          Array.isArray(data.s) &&
+          data.s.length === standardQuestions.length
+        ) {
+          currentDifficulty = data.d || "standard";
+          currentIndex = Math.min(Math.max(0, Number(data.i) || 0), standardQuestions.length - 1);
+          isCompleted = Boolean(data.c);
+          userStates = data.s;
+
+          questions = standardQuestions.map((baseQ, idx) => {
+            const prefix =
+              currentDifficulty === "basic" ? "【基礎確認】" :
+              currentDifficulty === "advanced" ? "【発展演習】" : "";
+            return {
+              ...baseQ,
+              question: prefix + baseQ.question,
+              options: data.q[idx].o,
+              answer: data.q[idx].a
+            };
+          });
+
+          saveProgress();
+          transferModal.classList.add("hidden");
+          if (isCompleted) {
+            showResults();
+          } else {
+            renderQuestion();
+          }
+        } else {
+          throw new Error("Invalid format");
+        }
+      } catch (err) {
+        importStatusMsg.textContent = "コードの形式が正しくありません。全文を正確に貼り付けてください。";
+        importStatusMsg.className = "text-xs text-rose-600 font-semibold mt-2 text-center";
+        importStatusMsg.classList.remove("hidden");
+      }
+    });
+
+    // 全問終了後の難易度選択ボタン
+    document.querySelectorAll(".difficulty-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const selectedDiff = btn.getAttribute("data-difficulty");
+        currentDifficulty = selectedDiff;
+
+        questions = buildQuestionSet(selectedDiff);
+        initStates();
+        saveProgress();
+        renderQuestion();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    });
+
+    // ページ離脱・バックグラウンド移行時にも念のため保存
+    window.addEventListener("pagehide", saveProgress);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "hidden") {
+        saveProgress();
+      }
+    });
+
+    // 初期起動（保存データがあれば続きから復元、なければ新規作成）
+    if (loadProgress()) {
+      if (isCompleted) {
+        showResults();
+      } else {
+        renderQuestion();
+      }
+    } else {
+      questions = buildQuestionSet(currentDifficulty);
+      initStates();
+      saveProgress();
+      renderQuestion();
+    }
+  </script>
+</body>
+</html>

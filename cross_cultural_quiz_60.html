@@ -1,0 +1,1762 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>異文化理解 模擬問題演習（全60問）</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans JP', sans-serif;
+    }
+    .fade-in {
+      animation: fadeIn 0.25s ease-in-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col justify-between selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- ヘッダー -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-20 shadow-sm">
+    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-teal-600 text-white flex items-center justify-center font-bold shadow-sm flex-shrink-0">
+          <i class="fa-solid fa-earth-asia"></i>
+        </div>
+      </div>
+
+      <!-- 回別ジャンプ＆引き継ぎ＆リセット -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <select id="session-selector" aria-label="回を選択" class="text-xs sm:text-sm bg-slate-100 border border-slate-200 rounded-lg px-2 py-1.5 font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500">
+          <option value="0">第1回（Q1〜Q4）</option>
+          <option value="4">第2回（Q5〜Q8）</option>
+          <option value="8">第3回（Q9〜Q12）</option>
+          <option value="12">第4回（Q13〜Q16）</option>
+          <option value="16">第5回（Q17〜Q20）</option>
+          <option value="20">第6回（Q21〜Q24）</option>
+          <option value="24">第7回（Q25〜Q28）</option>
+          <option value="28">第8回（Q29〜Q32）</option>
+          <option value="32">第9回（Q33〜Q36）</option>
+          <option value="36">第10回（Q37〜Q40）</option>
+          <option value="40">第11回（Q41〜Q44）</option>
+          <option value="44">第12回（Q45〜Q48）</option>
+          <option value="48">第13回（Q49〜Q52）</option>
+          <option value="52">第14回（Q53〜Q56）</option>
+          <option value="56">第15回（Q57〜Q60）</option>
+        </select>
+        <button id="btn-transfer" type="button" title="スマホ・PC間で回答状況を引き継ぐ" class="text-xs bg-slate-100 hover:bg-teal-50 hover:text-teal-700 hover:border-teal-200 border border-slate-200 rounded-lg px-2.5 py-1.5 font-medium text-slate-600 transition flex items-center gap-1">
+          <i class="fa-solid fa-cloud-arrow-up"></i>
+          <span class="hidden sm:inline">引き継ぎ</span>
+        </button>
+        <button id="btn-reset-progress" type="button" title="回答履歴をリセットして最初から始める" class="text-xs bg-slate-100 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 border border-slate-200 rounded-lg px-2.5 py-1.5 font-medium text-slate-600 transition flex items-center gap-1">
+          <i class="fa-solid fa-rotate-right"></i>
+          <span class="hidden sm:inline">リセット</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- プログレスバー -->
+    <div class="w-full bg-slate-100 h-1.5">
+      <div id="progress-bar" class="bg-teal-600 h-1.5 transition-all duration-300" style="width: 1.66%;"></div>
+    </div>
+  </header>
+
+  <!-- メインコンテンツ -->
+  <main class="flex-grow max-w-3xl w-full mx-auto px-4 py-6 sm:py-8">
+
+    <!-- 問題表示ビュー -->
+    <section id="quiz-view" class="fade-in">
+      <!-- ステータスバー -->
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="session-tag" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-teal-100 text-teal-800">
+            第1回：文化とは何か
+          </span>
+          <span id="qtype-tag" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-sky-100 text-sky-800">
+            正しいものを選択
+          </span>
+          <span id="question-number" class="text-sm font-bold text-slate-600">
+            第 1 問 / 全 60 問
+          </span>
+        </div>
+        <div id="status-tag" class="text-xs font-medium px-2.5 py-1 rounded-full bg-slate-200 text-slate-700">
+          未回答
+        </div>
+      </div>
+
+      <!-- 問題カード -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-7 mb-5">
+        <h2 id="question-text" class="text-base sm:text-lg font-bold text-slate-900 leading-relaxed mb-6">
+          問題を読み込み中...
+        </h2>
+
+        <!-- 選択肢リスト -->
+        <div id="options-container" class="space-y-3">
+          <!-- JSで動的生成 -->
+        </div>
+
+        <!-- 回答フィードバック（選択後に簡易表示） -->
+        <div id="answer-feedback" class="hidden mt-5 p-4 rounded-xl border text-sm leading-relaxed">
+          <div id="feedback-header" class="font-bold flex items-center gap-2 mb-1"></div>
+          <p id="feedback-body" class="text-slate-700"></p>
+        </div>
+      </div>
+
+      <!-- 下部ナビゲーションアイコンボタン：「戻る」「見直し」「次へ」 -->
+      <div class="grid grid-cols-3 gap-3 sm:gap-4 mt-6">
+        <button id="btn-prev" type="button" class="flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2 py-3.5 px-3 rounded-2xl bg-white border border-slate-300 text-slate-700 font-semibold text-sm shadow-sm hover:bg-slate-50 active:scale-[0.98] transition disabled:opacity-40 disabled:pointer-events-none">
+          <i class="fa-solid fa-arrow-left text-base"></i>
+          <span>戻る</span>
+        </button>
+
+        <button id="btn-review" type="button" class="flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2 py-3.5 px-3 rounded-2xl bg-amber-500 text-white font-bold text-sm shadow-sm hover:bg-amber-600 active:scale-[0.98] transition">
+          <i class="fa-solid fa-book-open-reader text-base"></i>
+          <span>見直し</span>
+        </button>
+
+        <button id="btn-next" type="button" class="flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2 py-3.5 px-3 rounded-2xl bg-teal-600 text-white font-bold text-sm shadow-sm hover:bg-teal-700 active:scale-[0.98] transition">
+          <span id="btn-next-label">次へ</span>
+          <i class="fa-solid fa-arrow-right text-base"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- 「見直し」解説ビュー（タップ時に切り替え表示し、問題に戻れる） -->
+    <section id="review-view" class="hidden fade-in">
+      <div class="bg-white rounded-2xl shadow-md border border-amber-200 overflow-hidden">
+        <div class="bg-amber-500 text-white px-5 py-4 flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <i class="fa-solid fa-lightbulb text-xl"></i>
+            <div>
+              <h2 class="font-bold text-base sm:text-lg">問題のポイントと解答の解説</h2>
+            </div>
+          </div>
+          <span id="review-q-badge" class="bg-white/20 text-white text-xs font-bold px-2.5 py-1 rounded-full">Q1</span>
+        </div>
+
+        <div class="p-5 sm:p-7 space-y-5">
+          <!-- 対象の問題文 -->
+          <div class="bg-slate-50 rounded-xl p-4 border border-slate-200">
+            <div class="text-xs font-bold text-slate-500 mb-1">対象の問題</div>
+            <p id="review-question-text" class="text-sm sm:text-base font-semibold text-slate-800"></p>
+          </div>
+
+          <!-- 正解表示 -->
+          <div class="bg-emerald-50 rounded-xl p-4 border border-emerald-200">
+            <div class="text-xs font-bold text-emerald-700 mb-1 flex items-center gap-1.5">
+              <i class="fa-solid fa-circle-check"></i>
+              <span>正解の選択肢</span>
+            </div>
+            <p id="review-correct-answer" class="text-sm sm:text-base font-bold text-emerald-900"></p>
+          </div>
+
+          <!-- 問題のポイント -->
+          <div class="bg-amber-50 rounded-xl p-4 border border-amber-200">
+            <div class="text-xs font-bold text-amber-800 mb-1.5 flex items-center gap-1.5">
+              <i class="fa-solid fa-key"></i>
+              <span>この問題のポイント</span>
+            </div>
+            <p id="review-point-text" class="text-sm text-slate-800 leading-relaxed"></p>
+          </div>
+
+          <!-- 解答の解説 -->
+          <div class="bg-teal-50/60 rounded-xl p-4 border border-teal-100">
+            <div class="text-xs font-bold text-teal-800 mb-1.5 flex items-center gap-1.5">
+              <i class="fa-solid fa-chalkboard-user"></i>
+              <span>解答の詳細解説</span>
+            </div>
+            <p id="review-explanation-text" class="text-sm text-slate-800 leading-relaxed"></p>
+          </div>
+
+          <!-- 問題に戻るボタン -->
+          <div class="pt-2">
+            <button id="btn-back-to-question" type="button" class="w-full py-3.5 px-5 rounded-2xl bg-slate-900 text-white font-bold text-sm sm:text-base shadow-sm hover:bg-slate-800 active:scale-[0.99] transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-rotate-left"></i>
+              <span>問題に戻る</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 全問終了後の結果＆難易度選択ビュー -->
+    <section id="result-view" class="hidden fade-in">
+      <div class="bg-white rounded-2xl shadow-md border border-slate-200 p-6 sm:p-8 text-center">
+        <div class="w-16 h-16 rounded-2xl bg-teal-100 text-teal-600 flex items-center justify-center text-3xl mx-auto mb-4">
+          <i class="fa-solid fa-award"></i>
+        </div>
+        <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mb-1">全60問 演習完了！</h2>
+        <p class="text-sm text-slate-500 mb-6">お疲れ様でした。今回の演習結果は以下の通りです。</p>
+
+        <!-- スコアサマリー -->
+        <div class="grid grid-cols-3 gap-3 max-w-md mx-auto mb-6">
+          <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3">
+            <div class="text-xs text-emerald-700 font-semibold">正解数</div>
+            <div id="score-correct" class="text-2xl font-bold text-emerald-800 mt-0.5">0</div>
+          </div>
+          <div class="bg-rose-50 border border-rose-200 rounded-xl p-3">
+            <div class="text-xs text-rose-700 font-semibold">間違い数</div>
+            <div id="score-wrong" class="text-2xl font-bold text-rose-800 mt-0.5">0</div>
+          </div>
+          <div class="bg-amber-50 border border-amber-200 rounded-xl p-3">
+            <div class="text-xs text-amber-700 font-semibold">うち見直し</div>
+            <div id="score-reviewed" class="text-2xl font-bold text-amber-800 mt-0.5">0</div>
+          </div>
+        </div>
+
+        <!-- 難易度選択プロンプト -->
+        <div class="border-t border-slate-200 pt-6 mt-6 text-left">
+          <h3 class="text-base sm:text-lg font-bold text-slate-900 text-center mb-2">
+            次に出題する問題の難易度を選択してください
+          </h3>
+          <p class="text-xs text-slate-500 text-center mb-5">
+            選択した難易度に合わせて、第1回〜第15回の全60問を再構成してスタートします。
+          </p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+            <!-- 基礎的問題 -->
+            <button type="button" data-difficulty="basic" class="difficulty-btn group p-4 rounded-2xl border-2 border-emerald-200 bg-emerald-50/40 hover:bg-emerald-50 hover:border-emerald-500 text-left transition flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">基礎固め</span>
+                  <i class="fa-solid fa-seedling text-emerald-600 text-lg"></i>
+                </div>
+                <div class="font-bold text-slate-900 text-base mb-1">基礎的問題</div>
+                <p class="text-xs text-slate-600 leading-relaxed">
+                  用語の定義や各モデルの枠組みなど、確実に押さえるべき入門レベルの問題を出題します。
+                </p>
+              </div>
+              <div class="mt-3 text-xs font-bold text-emerald-700 group-hover:translate-x-1 transition-transform">
+                この難易度で開始 →
+              </div>
+            </button>
+
+            <!-- 同等の難易度の問題 -->
+            <button type="button" data-difficulty="standard" class="difficulty-btn group p-4 rounded-2xl border-2 border-teal-200 bg-teal-50/40 hover:bg-teal-50 hover:border-teal-500 text-left transition flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-teal-100 text-teal-800">標準・体系</span>
+                  <i class="fa-solid fa-layer-group text-teal-600 text-lg"></i>
+                </div>
+                <div class="font-bold text-slate-900 text-base mb-1">同等の難易度の問題</div>
+                <p class="text-xs text-slate-600 leading-relaxed">
+                  講義全体の理解度を確認する標準レベルの問題を、正答・誤答選択バランスよく出題します。
+                </p>
+              </div>
+              <div class="mt-3 text-xs font-bold text-teal-700 group-hover:translate-x-1 transition-transform">
+                この難易度で開始 →
+              </div>
+            </button>
+
+            <!-- 発展的問題 -->
+            <button type="button" data-difficulty="advanced" class="difficulty-btn group p-4 rounded-2xl border-2 border-purple-200 bg-purple-50/40 hover:bg-purple-50 hover:border-purple-500 text-left transition flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-purple-100 text-purple-800">応用・実践</span>
+                  <i class="fa-solid fa-rocket text-purple-600 text-lg"></i>
+                </div>
+                <div class="font-bold text-slate-900 text-base mb-1">発展的問題</div>
+                <p class="text-xs text-slate-600 leading-relaxed">
+                  異文化間のジレンマ解決、理論間の比較、現場での具体的な振る舞いなど思考力を問う問題を出題します。
+                </p>
+              </div>
+              <div class="mt-3 text-xs font-bold text-purple-700 group-hover:translate-x-1 transition-transform">
+                この難易度で開始 →
+              </div>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- フッター -->
+  <footer class="bg-white border-t border-slate-200 py-3 px-4 text-center text-xs text-slate-500">
+    異文化理解（第1回〜第15回）体系的模擬問題集（全60問）
+  </footer>
+
+  <!-- カスタム確認モーダル（リセット） -->
+  <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-200 fade-in">
+      <div class="flex items-center gap-3 text-rose-600 mb-3">
+        <div class="w-10 h-10 rounded-full bg-rose-100 flex items-center justify-center flex-shrink-0">
+          <i class="fa-solid fa-triangle-exclamation text-lg"></i>
+        </div>
+        <h3 class="text-base font-bold text-slate-900">回答履歴をリセットしますか？</h3>
+      </div>
+      <p class="text-sm text-slate-600 leading-relaxed mb-5">
+        現在保存されている回答状況・見直し履歴・進捗がすべて消去され、第1問から新しくスタートします。
+      </p>
+      <div class="grid grid-cols-2 gap-3">
+        <button id="btn-cancel-reset" type="button" class="py-2.5 px-4 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-50 transition">
+          キャンセル
+        </button>
+        <button id="btn-confirm-reset" type="button" class="py-2.5 px-4 rounded-xl bg-rose-600 text-white font-bold text-sm hover:bg-rose-700 transition">
+          リセットする
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 端末間データ引き継ぎモーダル -->
+  <div id="transfer-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 fade-in">
+      <div class="flex items-center justify-between mb-3">
+        <div class="flex items-center gap-2.5 text-teal-600">
+          <i class="fa-solid fa-cloud-arrow-up text-xl"></i>
+          <h3 class="text-base font-bold text-slate-900">スマホ・PC間の回答状況引き継ぎ</h3>
+        </div>
+        <button id="btn-close-transfer" type="button" class="text-slate-400 hover:text-slate-600 p-1">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-600 leading-relaxed mb-4">
+        外部サーバーにデータを送信せず、引き継ぎコードを使って安全に別の端末へ進捗を移せます。
+      </p>
+
+      <div class="space-y-4">
+        <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+          <div class="text-xs font-bold text-slate-700 mb-2">1. この端末の進捗を書き出す</div>
+          <button id="btn-copy-code" type="button" class="w-full py-2.5 px-4 rounded-xl bg-teal-600 text-white font-bold text-xs sm:text-sm hover:bg-teal-700 transition flex items-center justify-center gap-2">
+            <i class="fa-regular fa-copy"></i>
+            <span>現在の回答状況をコピー</span>
+          </button>
+          <p id="copy-status-msg" class="hidden text-xs text-emerald-600 font-semibold mt-2 text-center"></p>
+        </div>
+
+        <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+          <div class="text-xs font-bold text-slate-700 mb-2">2. 別の端末から復元する</div>
+          <textarea id="import-code-input" rows="3" placeholder="コピーした引き継ぎコードをここに貼り付けてください" class="w-full text-xs p-2.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-teal-500 mb-2"></textarea>
+          <button id="btn-import-code" type="button" class="w-full py-2.5 px-4 rounded-xl bg-slate-800 text-white font-bold text-xs sm:text-sm hover:bg-slate-700 transition">
+            復元する
+          </button>
+          <p id="import-status-msg" class="hidden text-xs font-semibold mt-2 text-center"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. 問題データ定義（第1回〜第15回 × 各4問 = 全60問）
+    //    各回：正しいものを選択する問題2問（type: "correct"）＋ 誤っているものを選択する問題2問（type: "wrong"）
+    //    全体：正答選択 30問 ＋ 誤答選択 30問 = 60問
+    // =========================================================================
+    const standardQuestions = [
+      // ==================== 第1回：文化とは何か・見えない文化 ====================
+      {
+        session: "第1回：文化とは何か",
+        qType: "correct",
+        question: "講義で示された「異文化理解力」を構成する3つの要素の組み合わせとして、正しいものはどれですか。",
+        options: [
+          "知識（Knowledge）・感度（Mindfulness）・技能（Skill）",
+          "語学力（Language）・資本力（Capital）・交渉力（Negotiation）",
+          "人種（Race）・民族（Ethnicity）・国籍（Nationality）",
+          "否認（Denial）・防衛（Defense）・最小化（Minimization）"
+        ],
+        answer: 0,
+        point: "異文化理解力は「違いを知り（知識）、気づき（感度）、適切に振る舞う（技能）」の3要素から成ります。",
+        explanation: "田岡講師は、異文化理解力を「自分と他者の違いを理解し、生かす能力」と定義し、①違いに関する知識（Knowledge）、②違いへの感度・注意深さ（Mindfulness）、③違いを踏まえて適切に行動する技能（Skill）の3要素で整理しました。"
+      },
+      {
+        session: "第1回：文化とは何か",
+        qType: "correct",
+        question: "「魚は水を見ることができない」という寓話や、フランツ・ボアズの「文化眼鏡」が伝えている内容として、最も適切なものはどれですか。",
+        options: [
+          "人は自文化に浸りすぎてその前提に気づきにくく、異文化に触れることで初めて自文化の眼鏡を意識できる。",
+          "人は生まれながらに中立的・客観的な視点を持つため、異文化に触れなくても自文化を完全に理解できる。",
+          "文化は目に見える建築や衣装だけで構成されており、無意識の価値観は行動にほとんど影響を与えない。",
+          "外国語を習得すれば、自動的に自文化の偏見や先入観は完全に消滅する。"
+        ],
+        answer: 0,
+        point: "文化は空気や水のように当たり前すぎるため、異なる文化に触れて初めて自文化のフィルターに気づけます。",
+        explanation: "金魚が水の存在を意識できないのと同様に、人間も自分の文化を空気のように無意識に呼吸しています。異なる文化に触れることで初めて自文化の前提（文化眼鏡）に気づき、それを意識的に外そうとする姿勢が重要になります。"
+      },
+      {
+        session: "第1回：文化とは何か",
+        qType: "wrong",
+        question: "ホフステッドの「心のプログラム（心のソフトウェア）」および「氷山モデル」の説明として、誤っているものはどれですか。",
+        options: [
+          "文化は生物学的に遺伝によって受け継がれる先天的なものであり、所属集団の環境からは学習されない。",
+          "心のプログラムは、全人類に共通する人間性、個人固有のパーソナリティ、集団内で学習される文化の3層から成る。",
+          "氷山モデルでは、シンボル・ヒーロー・儀式が水面上の見える慣行であり、水面下の大部分を見えない価値観が占める。",
+          "異文化理解のゴールは、目に見える振る舞いを観察するだけでなく、その背後にある価値観を理解することである。"
+        ],
+        answer: 0,
+        point: "「人間性＝遺伝（普遍）」「文化＝学習（集団特有）」「パーソナリティ＝遺伝と学習（個人特有）」の区別が基本です。",
+        explanation: "文化は遺伝ではなく、所属する集団の社会的環境の中で後天的に学習・共有・継承されるものです。例えば日本人の両親から生まれても、アメリカで育てばアメリカの文化を学習します。"
+      },
+      {
+        session: "第1回：文化とは何か",
+        qType: "wrong",
+        question: "文化・宗教・人種・民族・国籍・アイデンティティの整理に関する説明として、誤っているものはどれですか。",
+        options: [
+          "イスラム教徒の服装は世界中で完全に統一されており、アラブ地域とインドネシアで地域文化による違いは存在しない。",
+          "2023年時点で最も多くのイスラム教徒を擁する国はインドネシアであり、アラブ文化とイスラム文化は同一視すべきではない。",
+          "人種は身体的・生物学的特徴、民族は言語や文化・出自に関わる区分、国籍は法的資格として区別して整理される。",
+          "他者の文化的所属やアイデンティティは外部から一方的に決めつけるのではなく、本人の主観的な自己認識を尊重すべきである。"
+        ],
+        answer: 0,
+        point: "宗教と地域文化を混同しないことが重要です（例：アラブの黒いアバヤ vs インドネシアのカラフルなヒジャブ）。",
+        explanation: "同じイスラム教でも、アラブ地域と世界最大のムスリム人口を抱えるインドネシアでは服装や生活習慣に大きな地域差があります。宗教・国・地域の文化を一括りにしない姿勢が求められます。"
+      },
+
+      // ==================== 第2回：異文化研究の全体像と系譜 ====================
+      {
+        session: "第2回：異文化研究の全体像",
+        qType: "correct",
+        question: "エドワード・T・ホールが提唱した「ハイコンテクスト文化」と「ローコンテクスト文化」の対比として、正しいものはどれですか。",
+        options: [
+          "ハイコンテクスト文化は暗黙の了解や文脈に含まれる情報が多く、ローコンテクスト文化は言葉や文章による明示的説明を重視する。",
+          "ハイコンテクスト文化は契約書など言語情報を重視し、ローコンテクスト文化は阿吽の呼吸を重視する。",
+          "米国は代表的なハイコンテクスト文化であり、日本は代表的なローコンテクスト文化に分類される。",
+          "ホールは言語の文法構造だけに着目し、非言語的な「沈黙の言葉」は研究対象から除外した。"
+        ],
+        answer: 0,
+        point: "コンテクスト（文脈）への依存度が高いのが日本などのハイコンテクスト、言葉そのものに依存するのが米国などのローコンテクストです。",
+        explanation: "ホールは非言語的な「沈黙の言葉」に文化の本質を見いだしました。日本のようなハイコンテクスト文化では共有文脈や察しが機能し、米国のようなローコンテクスト文化では明確な言語化・文書化が重視されます。"
+      },
+      {
+        session: "第2回：異文化研究の全体像",
+        qType: "correct",
+        question: "GLOBE Study（2020年時点の10の文化クラスター）およびハンチントンの『文明の衝突』における日本の位置づけとして、正しいものはどれですか。",
+        options: [
+          "GLOBE Studyでは中国・韓国などと同じ「Confucian Asia（儒教アジア）」に含まれ、ハンチントンの区分では独自の「日本文明」として切り出されている。",
+          "GLOBE Studyでもハンチントンの区分でも、日本は欧米諸国と同じ「アングロ」クラスターに分類されている。",
+          "GLOBE Studyでは日本単独で1つのクラスターを作り、ハンチントンはすべてのアジア諸国を1つの「中華文明」に統合している。",
+          "どちらの分類も純粋な地理的距離のみを基準としており、宗教や歴史的関係は一切考慮していない。"
+        ],
+        answer: 0,
+        point: "文化の分類は「どの物差し（地理・歴史・言語・民族・宗教）でくくるか」によって日本の位置づけも変わります。",
+        explanation: "ハンチントンは世界を9文明に分け、日本を独自の「日本文明」としました。一方、GLOBE Studyは10の文化クラスターを提示し、日本を中国・韓国・シンガポール・香港・台湾などとともに「儒教アジア（Confucian Asia）」に位置づけています。"
+      },
+      {
+        session: "第2回：異文化研究の全体像",
+        qType: "wrong",
+        question: "異文化研究の主要な研究者とその業績の組み合わせとして、誤っているものはどれですか。",
+        options: [
+          "エリン・メイヤー：IBMの72か国・11万6,000人の社員調査をもとに「国民文化の6次元」を数値化した。",
+          "ヘールト・ホフステッド：「文化と経営の父」と呼ばれ、文化の違いを数値で比較する6次元モデルを提示した。",
+          "トロンペナールスとハムデン＝ターナー：シェル社員らの調査をもとに、文化の3層モデルと7次元を提示した。",
+          "ミルトン・J・ベネット：異文化への感受性が経験と学習で成長する「異文化感受性発達モデル（DMIS）」を提唱した。"
+        ],
+        answer: 0,
+        point: "IBM調査で6次元を数値化したのはホフステッド、ビジネス行動の8尺度『カルチャーマップ』をまとめたのがエリン・メイヤーです。",
+        explanation: "IBMの72か国・11万6,000人規模の調査から「国民文化の6次元」を数値化したのはヘールト・ホフステッドです。エリン・メイヤーは国際ビジネスの行動様式を8尺度で可視化した『カルチャーマップ（邦題：異文化理解力）』の著者です。"
+      },
+      {
+        session: "第2回：異文化研究の全体像",
+        qType: "wrong",
+        question: "講義で説明された「異文化研究の要点」に関する記述として、誤っているものはどれですか。",
+        options: [
+          "文化間の価値観の違いは常に絶対的な基準で測ることができ、自分と相手の関係性によって見え方が変わることはない。",
+          "文化は基本的には安定しているが、長い時間軸で見れば分布や傾向は少しずつ変化し得る。",
+          "異文化研究は単独の学問ではなく、文化人類学・言語学・民俗学・社会心理学・動物行動学などの組み合わせで発展してきた。",
+          "異なる文化の間にある価値観の相対的な距離を、さまざまな物差しを用いて測ることが異文化研究の核心である。"
+        ],
+        answer: 0,
+        point: "文化間の違いは「自分（自文化）と相手（他文化）の位置関係」によって変わる相対的な距離です。",
+        explanation: "異文化における価値観の違いは絶対的なものではなく、自分の位置と相手の位置との関係性の中で「相対的」にしか測れません。例えば日本は米国と比べればハイコンテクストですが、よりハイコンテクストな文脈と比較すれば見え方が変わります。"
+      },
+
+      // ==================== 第3回：ホフステッドの6次元（前半） ====================
+      {
+        session: "第3回：ホフステッドの6次元（前半）",
+        qType: "correct",
+        question: "ホフステッドの第1次元「権力格差（Power Distance）」の定義として、最も適切なものはどれですか。",
+        options: [
+          "社会や組織において権力を持たない人々が、上下関係や権力の不平等をどの程度自然なものとして受け入れるかを測る尺度。",
+          "一国の軍事力や経済力の大きさが、周辺国に対してどれほど優位に立っているかを測る尺度。",
+          "企業のトップが社員の給与をどの程度自由に引き下げられるかという法的権限の広さを測る尺度。",
+          "社会の中で男性と女性の賃金格差がどの程度開いているかをパーセンテージで表した尺度。"
+        ],
+        answer: 0,
+        point: "権力格差は「権力を持つ側」ではなく、「権力を持たない側が不平等をどれだけ当然視するか（権力への期待値）」を測ります。",
+        explanation: "権力格差が高い文化では、上司や権威者が正解を示すことが期待され、部下は指示に従いやすくなります。低い文化（スウェーデンなど）では、権力の有無と人間的価値は別と考えられ、上司に対しても対等に意見を述べやすくなります。"
+      },
+      {
+        session: "第3回：ホフステッドの6次元（前半）",
+        qType: "correct",
+        question: "ホフステッドの第2次元「個人主義・集団主義」と日本・中国の事例に関する説明として、正しいものはどれですか。",
+        options: [
+          "自分を「I（私）」と捉えるか「We（私たち）」と捉えるかの違いであり、中国では家族・同郷・同窓などの「縁」が、日本では会社が重要な内集団になりやすい。",
+          "日本の個人主義スコアは90以上で世界最高水準であり、終身雇用や年功序列とはまったく関係がない。",
+          "集団主義では常に個人の利益や自己主張が集団の調和より最優先され、忖度や空気を読む行動は嫌われる。",
+          "現在の日本における「メンバーシップ型雇用からジョブ型雇用へ」の議論は、個人主義から集団主義への回帰を意味している。"
+        ],
+        answer: 0,
+        point: "日本のスコアは46で世界的には中間的ですが、会社を中心とした保護関係（終身雇用・年功序列など）が集団主義的特徴と結びついてきました。",
+        explanation: "個人主義は「I」、集団主義は「We」を主語にする傾向があります。中国では血縁・地縁などの「縁」がビジネスでも機能し、日本では会社が内集団となりやすく、近年のジョブ型雇用への移行議論は集団主義と個人主義の緊張関係と捉えられます。"
+      },
+      {
+        session: "第3回：ホフステッドの6次元（前半）",
+        qType: "wrong",
+        question: "ホフステッドの国民文化スコアの扱い方や各国の傾向に関する説明として、誤っているものはどれですか。",
+        options: [
+          "国別スコアはその国に属するすべての個人の性格を正確に決定づけるため、初対面の相手をスコア通りに決めつけて接すべきである。",
+          "スウェーデンは権力格差スコアが31と低く、グレタ・トゥーンベリ氏が権威者を直接批判する行動も文化的に受け入れられやすい。",
+          "インドは権力格差スコアが77と高い一方、IT産業の発展によって既存の階層に縛られないキャリアを築き、グローバル企業の経営者も多く輩出している。",
+          "日本の権力格差スコアは54で世界的には中位に位置するが、アジア諸国の中では比較的小さい方である。"
+        ],
+        answer: 0,
+        point: "国別スコアはあくまで「集団全体の統計的な平均傾向」であり、個人へのステレオタイプ（決めつけ）に使ってはいけません。",
+        explanation: "ホフステッドのスコアは国レベルの統計的傾向を示すものであり、国内にも多様な個人が存在します。スコアを固定観念として個人に当てはめるのではなく、対話や理解のヒントとして活用することが重要です。"
+      },
+      {
+        session: "第3回：ホフステッドの6次元（前半）",
+        qType: "wrong",
+        question: "権力格差が大きい職場と小さい職場のコミュニケーションの特徴として、誤っているものはどれですか。",
+        options: [
+          "権力格差が大きい職場では、部下が上司の指示に対して「別の仕事を優先した方がよい」と率直に異論を唱えることが最も歓迎される。",
+          "権力格差が小さい職場では、上司と部下が対等な立場で議論し、部下からの主体的な提案も受け入れられやすい。",
+          "権力格差は職場だけでなく、政治家と市民、教師と生徒、医師と患者、親子などの縦の関係の捉え方にも表れる。",
+          "権力格差が大きい文化では、権威者には最善策や正解を示す強い役割が期待される傾向がある。"
+        ],
+        answer: 0,
+        point: "権力格差が大きい職場では指示への服従が自然視されやすく、対等な異論・提案が歓迎されやすいのは権力格差が小さい職場です。",
+        explanation: "権力格差が大きい職場では「上司の決定＝正解」とみなされやすく、部下は「はい、わかりました」と従う傾向があります。別の優先順位を率直に提案して対等に議論するスタイルは、権力格差が小さい職場の特徴です。"
+      },
+
+      // ==================== 第4回：ホフステッドの6次元（後半） ====================
+      {
+        session: "第4回：ホフステッドの6次元（後半）",
+        qType: "correct",
+        question: "ホフステッドの6次元の1つである「人生の楽しみ方（充足的／抑制的）」に関する説明として、正しいものはどれですか。",
+        options: [
+          "充足的文化では自由・楽しさ・笑顔やポジティブな感情が重視されやすく、抑制的文化では厳格さや規範が強く無力感が生じやすい場合がある。",
+          "充足的文化では感情を表に出さず厳格なルールに従うことが美徳とされ、抑制的文化では快楽の追求が最優先される。",
+          "ロシアでは初対面の相手にも意味なく笑顔を向けることが必須マナーであり、アメリカでは笑顔が不自然視される。",
+          "抑制的文化は倫理的に劣った文化であり、経済発展を遂げた先進国には一切存在しない。"
+        ],
+        answer: 0,
+        point: "笑顔の捉え方（米国では基本表現、ロシアでは意味のない笑顔は不自然視されることがある）など、非言語表現にも表れます。",
+        explanation: "充足的文化（Indulgence）では人生を自分でコントロールしている感覚や幸福感・ポジティブな表現が尊ばれます。一方、抑制的文化（Restraint）は悪ではないものの、厳格な規範により幸福感や健康感が低めに出やすい傾向があります。"
+      },
+      {
+        session: "第4回：ホフステッドの6次元（後半）",
+        qType: "correct",
+        question: "講義で紹介された、イタリア人が仕事の合間に頻繁にコーヒーブレイクへ出る行動の文化的解釈として、最も適切なものはどれですか。",
+        options: [
+          "競争意識や不確実性回避が比較的強く日常的なストレスを抱えやすいため、外出して気分転換し意識的にストレスを解消する意味がある。",
+          "イタリアは世界で最も不確実性回避が低く、仕事のルールや納期をまったく気にしないため常に休憩している。",
+          "イタリアでは職場内で水やコーヒーを飲むことが法律で禁止されているため、やむを得ず外に出ている。",
+          "イタリアは極端な集団主義であり、全員が同時に同じカフェへ行かないと解雇される慣習がある。"
+        ],
+        answer: 0,
+        point: "一見「陽気でのんびり」に見える行動も、不確実性回避や競争意識など複数の次元の視点から見ると、ストレス解消という合理的な意味が見えてきます。",
+        explanation: "イタリアは陽気な印象がある一方で、競争意識（男性性）や不確実性回避も比較的高い文化です。頻繁なコーヒーブレイクは単なる嗜好ではなく、日常の緊張やストレスを外に出て意識的に発散する機能を持っています。"
+      },
+      {
+        session: "第4回：ホフステッドの6次元（後半）",
+        qType: "wrong",
+        question: "ホフステッドの6次元モデルに含まれる6つの次元の構成について、誤っているものはどれですか。",
+        options: [
+          "6次元とは「権力格差」「個人主義／集団主義」「普遍主義／個別主義」「順次的時間／同期的時間」「達成型／属性型」「内部的指向／外部的指向」である。",
+          "6次元には「権力格差」「個人主義／集団主義」「男性性／女性性」「不確実性回避」「長期志向／短期志向」「人生の楽しみ方」が含まれる。",
+          "ホフステッドは2014年にミンコフらの世界価値観調査の知見を取り入れ、6次元モデルへと発展させた。",
+          "6次元は単独で見るだけでなく、複数の次元を組み合わせることで、より深い文化パターン（メンタルイメージ）を理解できる。"
+        ],
+        answer: 0,
+        point: "ホフステッドの「6次元」と、トロンペナールス＆ハムデン＝ターナーの「7次元」の項目を混同しないようにしましょう。",
+        explanation: "「普遍主義／個別主義」「順次的時間／同期的時間」「達成型／属性型」「内部的指向／外部的指向」はいずれもトロンペナールスとハムデン＝ターナーの「文化の7つの次元」に含まれる項目です。"
+      },
+      {
+        session: "第4回：ホフステッドの6次元（後半）",
+        qType: "wrong",
+        question: "ホフステッドの6次元を学ぶ際の姿勢や特徴に関する説明として、誤っているものはどれですか。",
+        options: [
+          "6つの次元には明確な「良い文化・悪い文化」の優劣があり、個人主義と低権力格差こそが世界共通の正解である。",
+          "文化は1つの視点だけで単純に割り切れないため、受講者自身も「本当にそうか」と考え自分なりの意見を持つことが大切である。",
+          "ホフステッドの研究を実践的に活用するための情報源として、ホフステッド・インサイツ・ジャパンの国別比較ツールなどがある。",
+          "それぞれの次元は、社会の中で「自然と受け入れられている傾向」を理解するための物差しとして機能する。"
+        ],
+        answer: 0,
+        point: "異文化研究の大前提は「文化に優劣はない」ことです。それぞれの文化に強みと弱みがあります。",
+        explanation: "ホフステッドの6次元は文化の優劣を格付けするものではなく、各社会で自然に受け入れられている価値観の傾向を可視化し、相互理解や協働のヒントを得るための枠組みです。"
+      },
+
+      // ==================== 第5回：ホフステッドのメンタルイメージ ====================
+      {
+        session: "第5回：ホフステッドのメンタルイメージ",
+        qType: "correct",
+        question: "ホフステッドの「メンタルイメージ（暗黙の組織モデル）」を形成する2つの主要軸と、6つのパターンの組み合わせとして正しいものはどれですか。",
+        options: [
+          "「権力格差」と「不確実性回避」を主要軸とし、コンテスト・ネットワーク・油の利いた機械・人間のピラミッド・太陽系・家族の6つに分類される。",
+          "「長期志向」と「人生の楽しみ方」を主要軸とし、桃型・ココナツ型・氷山型・玉ねぎ型・円柱型・ひし型の6つに分類される。",
+          "「言語」と「宗教」を主要軸とし、中華・日本・ヒンドゥー・仏教・イスラム・西欧の6つに分類される。",
+          "「時間感覚」と「自然観」を主要軸とし、否認・防衛・最小化・受容・適応・統合の6つに分類される。"
+        ],
+        answer: 0,
+        point: "縦軸に「権力格差」、横軸に「不確実性回避」をとり、さらに「個人主義／集団主義」や「男性性／女性性」で細分化して6つの組織イメージが作られます。",
+        explanation: "ホフステッドは4つの次元（主に権力格差と不確実性回避、補助的に個人／集団、男性／女性）の組み合わせから、組織の暗黙の理想像（メンタルイメージ）を「コンテスト」「ネットワーク」「油の利いた機械」「人間のピラミッド」「太陽系」「家族」の6つに整理しました。"
+      },
+      {
+        session: "第5回：ホフステッドのメンタルイメージ",
+        qType: "correct",
+        question: "国際プロジェクトでミスが起きた際の反応の違いとして、講義で紹介された各国（メンタルイメージ）の対応の組み合わせで正しいものはどれですか。",
+        options: [
+          "フランス「上位者が監督すべき」、ドイツ「プロセスを改善すべき」、シンガポール「上位者の決定に従うべき」、米国「自分たちですぐ修正すべき」。",
+          "フランス「自分たちですぐ修正すべき」、ドイツ「上位者の決定に従うべき」、シンガポール「プロセスを改善すべき」、米国「上位者が監督すべき」。",
+          "ドイツ「感情的に謝罪すべき」、米国「全員の合意が取れるまで1年待つべき」、フランス「規則を完全に廃止すべき」。",
+          "どの国であっても、プロジェクトの失敗に対する責任の捉え方と解決アプローチは完全に一致する。"
+        ],
+        answer: 0,
+        point: "平時には見えにくい「暗黙の組織モデル」は、ミスやトラブル、対立が起きた瞬間に前提の衝突として表面化します。",
+        explanation: "同じミスに対しても、権力格差や不確実性回避の組み合わせによって、ドイツ（油の利いた機械）はプロセス改善、米国（コンテスト）は当事者による即時解決、フランス（太陽系）やシンガポール（家族）は上位者の役割を重視するなど、反応が大きく異なります。"
+      },
+      {
+        session: "第5回：ホフステッドのメンタルイメージ",
+        qType: "wrong",
+        question: "メンタルイメージの1つである「コンテスト（米国・英国・豪州など）」の特徴に関する説明として、誤っているものはどれですか。",
+        options: [
+          "権力格差が大きく、不確実性回避が高いため、リスクを避けて全員で平等に分け合うことを最優先とする。",
+          "権力格差が小さく、不確実性回避が低く、個人主義と男性性が強い文化であり、「勝者がすべてを得る」競争原理が中心である。",
+          "GAFAMの創業者らのように、リスクを取って卓越性や市場支配を目指す成功モデルと親和性が高い。",
+          "リーダーには決断力・明確な目的設定・権限委譲が求められ、メンバーにはデータに基づく簡潔で強い主張が求められる。"
+        ],
+        answer: 0,
+        point: "「コンテスト」は低権力格差・低不確実性回避・個人主義・男性性の組み合わせです。",
+        explanation: "コンテスト型は「権力格差が小さく」「不確実性回避が低い」文化です。変化やリスクを恐れず、個人の実力と競争によって勝者が大きな報酬を得る仕組みを良しとします。"
+      },
+      {
+        session: "第5回：ホフステッドのメンタルイメージ",
+        qType: "wrong",
+        question: "メンタルイメージの「家族（中国・東南アジアの華人圏・インドなど）」の特徴に関する説明として、誤っているものはどれですか。",
+        options: [
+          "権力格差が小さく、不確実性回避が極めて高いため、親族関係よりもマニュアルや明文化された規則のみを絶対視する。",
+          "権力格差が大きく、不確実性回避が低く（柔軟）、集団主義が強い文化であり、「裏切ることのできないネットワーク」と表現される。",
+          "家族のような強固な絆がビジネス上の関係にも拡張され、忠誠心や信頼関係が重視される。",
+          "会議の場だけでなく、会議以外の場面でも情報収集や参加者への配慮を欠かさない振る舞いが求められる。"
+        ],
+        answer: 0,
+        point: "「家族」型は大権力格差・低不確実性回避（柔軟）・集団主義が特徴です。",
+        explanation: "「家族」型のメンタルイメージは、権力格差が大きくトップ（家長的存在）の権限が強い一方で、不確実性回避が低いためルールに縛られすぎず柔軟に対応し、強固な集団的ネットワークで動くのが特徴です。"
+      },
+
+      // ==================== 第6回：日本のメンタルイメージとCQ実践 ====================
+      {
+        session: "第6回：日本のメンタルイメージとCQ",
+        qType: "correct",
+        question: "日本とドイツの「職人性（クラフトマンシップ）」の違いに関する講義の説明として、最も適切なものはどれですか。",
+        options: [
+          "日本は組織内の人間関係・師弟関係・集団能力を通じて技能を高めるのに対し、ドイツの「油の効いた機械」型は学校・資格・制度を通じて専門性を育てる。",
+          "日本は厳格な国家資格と独立した個人技のみで成り立ち、ドイツはすべてを口伝と師弟関係のみで継承する。",
+          "日本もドイツも不確実性回避が極めて低いため、品質の60%段階で市場に出して後から修正するスタイルをとる。",
+          "日本はコンピュータのようなモジュール型製品のみが得意であり、自動車のような「すり合わせ」製品は不得意である。"
+        ],
+        answer: 0,
+        point: "日本の自動車産業や築地市場に象徴される「人間関係・協働・すり合わせによる品質向上」が日本型クラフトマン文化の強みです。",
+        explanation: "日本は代表的な6つのメンタルイメージに当てはまらない独自のパターンを持ちます。ドイツが制度・資格・プロセスで専門性を担保するのに対し、日本は組織内の師弟関係や部品間の「すり合わせ」という協働的な職人文化によって高い品質を実現してきました。"
+      },
+      {
+        session: "第6回：日本のメンタルイメージとCQ",
+        qType: "correct",
+        question: "ゲストの宮林龍吉氏が語った、日本の「根回し」や「慎重な品質追求（不確実性回避の高さ）」に対する評価として、最も適切なものはどれですか。",
+        options: [
+          "根回しは全ステークホルダーを想起して将来の問題を未然に防ぐ高度なスキルであり、人命に関わる製造業や鉄道システムなどで90〜99%の品質を実現する強みになる。",
+          "根回しは意思決定を遅らせるだけの完全に無意味な慣習であり、すべての産業において直ちに廃止すべきである。",
+          "不確実性回避が高い日本企業は、60〜70%の完成度で素早くリリースして後から修正するソフトウェア産業が最も得意である。",
+          "日本の強みを発揮するためには、日本独自の文化をすべて捨ててアメリカ型のコンテスト文化に完全に同化する必要がある。"
+        ],
+        answer: 0,
+        point: "文化の特性は「弱み」だけでなく、産業特性（製造業、IoT、鉄道システムなど）と掛け合わせることで強力な「経営資源（強み）」になります。",
+        explanation: "宮林氏は、60〜70%で市場投入するソフト産業は低不確実性回避の文化が向きやすい一方、自動車や鉄道など人命に関わり90〜99%の確実な品質が求められる領域では、根回しや事前リスク検証を行う日本型の慎重さが大きな強みになると述べました。"
+      },
+      {
+        session: "第6回：日本のメンタルイメージとCQ",
+        qType: "wrong",
+        question: "宮林龍吉氏が提唱した「異文化理論（CQ）を実務で活用する際の考え方」として、誤っているものはどれですか。",
+        options: [
+          "相手と初めて会った瞬間から文化理論のフレームに当てはめて、「〇〇人だからこうだ」と決めつけて対応するのが最も効率的である。",
+          "文化をコンピュータのOSに例えると、異なるOSが混ざる摩擦を単なるコストではなく、イノベーションや経営変革の資源として捉えるべきである。",
+          "文化と個人の関係は「完成したパズルの絵」と「一つ一つ異なるパズルのピース」の関係に似ており、文化理論は個人を一律に説明するものではない。",
+          "問題が起きた際はまず個人として向き合い、背景を解き明かしてすり合わせる道具として文化理論を活用するのが有効である。"
+        ],
+        answer: 0,
+        point: "「最初からフレームに当てはめる」のは避け、問題が起きたときの原因解明やすり合わせのツールとして使うのがプロの使い方です。",
+        explanation: "宮林氏は、文化理論を最初から個人に当てはめて決めつけるべきではないと強調しました。パズルの全体絵（文化傾向）と個別のピース（個人）は異なるため、まずは個人と向き合い、摩擦の理由を紐解く際に理論を活用します。"
+      },
+      {
+        session: "第6回：日本のメンタルイメージとCQ",
+        qType: "wrong",
+        question: "異なる文化的メンタルイメージを持つ人々との協働における「違いへの反応」の説明として、誤っているものはどれですか。",
+        options: [
+          "対立が生じた際に自分が一方的に折れる「妥協」や関わりを避ける「逃避」こそが、双方の不満を完全に解消する理想的な解決法である。",
+          "相手を「変だ」と決めつける否定、関わりを避ける逃避、単に折れる妥協は、いずれも双方に不満を残し根本解決になりにくい。",
+          "異文化理解の目標は、AかBのどちらか一方を選ぶことではなく、両者のジレンマを統合してより良い第三の成果を生むことである。",
+          "違いの知識・違いへの感度・違いを踏まえた行動スキルのうち、実際の振る舞いに落とし込むスキルが最も難しい段階である。"
+        ],
+        answer: 0,
+        point: "否定・逃避・妥協は「否定的反応」であり、異文化理解が目指すのは対立を昇華（統合）して新しい価値を生み出すことです。",
+        explanation: "否定・逃避・妥協は一時的に場を収めても本人と相手の双方に不満を残します。異文化理解力の本質は、AとBのジレンマを統合・昇華して、どちらの良さも活かした新たな成果を創り出すことにあります。"
+      },
+
+      // ==================== 第7回：トロンペナールス＆ハムデン＝ターナーの7次元（前半） ====================
+      {
+        session: "第7回：文化の7つの次元（前半）",
+        qType: "correct",
+        question: "トロンペナールスとハムデン＝ターナーが示した文化の3層モデルにおける「規範」「価値観」「基本的仮定」の説明として、正しいものはどれですか。",
+        options: [
+          "規範は「〜するべきだ」という義務感、価値観は「〜したい」という願望であり、最深部の「基本的仮定」は本人も言語化しにくい暗黙の了解である。",
+          "一番外側の人工物が最も見えにくく、中心の基本的仮定が衣服や建物のように最も外から観察しやすい。",
+          "基本的仮定は法律や契約書として常に明確に文章化されており、外国人でも読めば100%完全に理解できる。",
+          "お辞儀などの行動はすべて明確な論理的理由に基づいて行われており、暗黙の基本的仮定とは無関係である。"
+        ],
+        answer: 0,
+        point: "外側（人工物：明示的）→中間（規範・価値観）→中心（基本的仮定：暗黙的で言語化困難）の3層構造です。",
+        explanation: "両者は文化を3層で捉え、規範（〜すべき）、価値観（〜したい）のさらに奥にある「なぜそうするのか本人も説明しにくい当然の前提（基本的仮定）」こそが文化の核であり、ゆえに異文化の完全な理解は不可能という謙虚な前提に立っています。"
+      },
+      {
+        session: "第7回：文化の7つの次元（前半）",
+        qType: "correct",
+        question: "第1の次元「普遍主義と個別主義」を測る、親友が制限速度40kmの道路を80kmで運転して事故を起こした事例の解釈として、正しいものはどれですか。",
+        options: [
+          "法律や規則を一貫して守り真実を証言するのが「普遍主義」、親友という人間関係や個別事情を重視して庇う傾向が「個別主義」である。",
+          "親友を助けるために嘘の証言をするのが「普遍主義」、法律通りに真実を証言するのが「個別主義」である。",
+          "普遍主義は人間関係を重視するため例外を多く認め、個別主義は誰に対しても一切例外を認めない。",
+          "この事例は、どちらの選択肢を選んだ方が倫理的に絶対的に正しいかを判定するテストである。"
+        ],
+        answer: 0,
+        point: "「ルールが先か（普遍主義）」「人間関係・事情が先か（個別主義）」の違いを測る有名なジレンマ設問です。",
+        explanation: "普遍主義（Universalism）は誰に対しても同じルール・法律を適用することを重視し、個別主義（Particularism）は特定の人間関係やその場の状況に応じた柔軟な例外対応を重視します。"
+      },
+      {
+        session: "第7回：文化の7つの次元（前半）",
+        qType: "wrong",
+        question: "トロンペナールスとハムデン＝ターナーの「感情中立的／感情表出的」および「関与特定的／関与拡散的」の説明として、誤っているものはどれですか。",
+        options: [
+          "「感情中立的」な文化に属する人々は、そもそも心の中に怒りや喜びといった感情をまったく持っていない。",
+          "感情中立的・感情表出的の軸は、感情の有無ではなく「感情を意識的に外へ表現するか、抑えるか」という文化的選択の違いである。",
+          "「関与特定的」な文化では仕事上の関係と私生活をはっきり分け、「関与拡散的」な文化では職場の上司・同僚関係が私的な領域にも広がる。",
+          "休日に上司の家のペンキ塗りを手伝うかという問いは、公私を分けるか広げやすいか（関与特定的／拡散的）を見る事例である。"
+        ],
+        answer: 0,
+        point: "感情を「表に出さない」ことは「感情がない」ことではありません。抑えた感情が溜まって突然爆発することもあります。",
+        explanation: "日本などの感情中立的文化では冷静沈着さがプロフェッショナルとみなされますが、それは感情がないという意味ではなく、表出を控える文化的選択です。他文化から「何を考えているか分からない」と誤解されることもあります。"
+      },
+      {
+        session: "第7回：文化の7つの次元（前半）",
+        qType: "wrong",
+        question: "トロンペナールスとハムデン＝ターナーの研究姿勢と特徴に関する説明として、誤っているものはどれですか。",
+        options: [
+          "アメリカ式の経営手法こそが世界共通の唯一最善の方法（One Best Way）であることを証明し、各国へ固定スコアを割り当てることを目的としている。",
+          "ホフステッドと異なり、国ごとの固定的な数値スコアを前面に出さず、状況や文脈によって行動が変わることを重視している。",
+          "7つの次元のうち、最初の5つが人間関係に関する軸、残りの2つが時間と自然・環境との関わりに関する軸である。",
+          "「達成型地位」は能力や成果によって地位を得る考え方、「属性型地位」は年齢・経歴・肩書・長年の貢献などによって地位を得る考え方である。"
+        ],
+        answer: 0,
+        point: "両者の研究の大きな目的の1つは「組織運営に唯一の最善策があるという思い込み（One Best Way）を捨てること」です。",
+        explanation: "両者は1980年代のアメリカ型経営万能論を批判し、組織管理に唯一の正解はないこと、文化差は文脈によって変化する複雑なものであることを示しました。そのため安易な単純化を避けています。"
+      },
+
+      // ==================== 第8回：トロンペナールス＆ハムデン＝ターナーの7次元（後半） ====================
+      {
+        session: "第8回：文化の7つの次元（後半）",
+        qType: "correct",
+        question: "第6の次元「順次的時間／同期的時間」に関する事例と説明として、最も適切なものはどれですか。",
+        options: [
+          "順次的時間ではガントチャートのように予定や順序を直線的に管理し、同期的時間ではイタリアの肉屋が同じ注文の客をまとめて捌くように複数事を並行・柔軟に処理する。",
+          "順次的時間では待ち合わせ時刻に遅れることが美徳とされ、同期的時間では1分1秒の遅刻も許されない。",
+          "イタリアの肉屋がサラミを買う客をまとめて対応する行為は、時間効率化への関心がまったくない証拠である。",
+          "コットルのサークルテストによれば、過去・現在・未来の重みやつながり方は世界中のすべての文化で完全に同じである。"
+        ],
+        answer: 0,
+        point: "「時間を効率化したい」というニーズは共通でも、順番通り1つずつ片付ける（順次的）か、並行処理でまとめて捌く（同期的）かの方法が異なります。",
+        explanation: "順次的時間（Sequential）はA→B→Cと直線的に進める感覚（ガントチャートなど）、同期的時間（Synchronic）は複数タスクを並行・柔軟に扱う感覚です。またコットルのサークルテストでは、過去・現在・未来の比重やつながりにも文化差があることが示されます。"
+      },
+      {
+        session: "第8回：文化の7つの次元（後半）",
+        qType: "correct",
+        question: "トロンペナールスらが提唱する、文化的ジレンマを乗り越える「和解の4ステップ」および「AND思考」の具体例として、正しいものはどれですか。",
+        options: [
+          "サムスンによる無断翻訳に対し、提訴だけでなく正式契約を結んで韓国の出版社から刊行し、著作権保護と翻訳活用の双方に利益をもたらした。",
+          "サムスンによる無断翻訳に対し、一切の交渉を拒否して全面訴訟を起こし、翻訳原稿をすべて破棄させた。",
+          "ハンバーガーチェーンの展開で、世界共通メニューのみを強制販売する案と、国別メニューのみを売る案のどちらか一方だけを妥協して選んだ。",
+          "対立する価値観の座標軸を作ったあと、双方の主張を足して2で割る「妥協案」に到達した時点で解決プロセスを完了とする。"
+        ],
+        answer: 0,
+        point: "「AかBか（OR思考）」や単なる妥協を超え、「AもBも（AND思考）」で双方にメリットのある最適解を創造するのがジレンマ和解のゴールです。",
+        explanation: "和解プロセスは①座標軸作成→②両極端の確認→③妥協案の確認→④妥協を超えた最適解の創造、の4段階です。サムスンとの正式出版契約や、各国の人気メニューを他国へ逆輸入展開するハンバーガー／くら寿司の例がAND思考の象徴です。"
+      },
+      {
+        session: "第8回：文化の7つの次元（後半）",
+        qType: "wrong",
+        question: "第7の次元「内部的指向／外部的指向（自然や環境との関わり方）」に関する説明として、誤っているものはどれですか。",
+        options: [
+          "外部的指向は、環境に対して完全に無気力・受け身で何もしない姿勢を意味し、協力や柔軟な対応とは無関係である。",
+          "内部的指向は自分の力で環境や人生を統制・変化させられると考える傾向で、ボクシングのように相手に対峙して打ち勝つイメージに例えられる。",
+          "外部的指向は自然や環境を受け入れて調和・共存する傾向で、柔道や合気道のように相手の力を活かすイメージに例えられる。",
+          "心理学の「統制の所在（locus of control）」と関連し、電車でイヤホンをつける理由（周囲への配慮か、邪魔されないためか）にも違いが表れ得る。"
+        ],
+        answer: 0,
+        point: "外部的指向は単なる受動性ではなく、「環境の力を活かし、周囲と調和・協力しながら柔軟に動く」という積極的な適応スタイルです。",
+        explanation: "外部的指向（Outer-directed）は、自然や他者・環境を無理に支配しようとするのではなく、環境との調和・共存や柔軟な対応、人間関係の維持を重視する考え方であり、柔道や合気道のような能動的な調和を含みます。"
+      },
+      {
+        session: "第8回：文化の7つの次元（後半）",
+        qType: "wrong",
+        question: "過去・現在・未来の時間志向性およびハンバーガーチェーンのジレンマ解決例に関する説明として、誤っているものはどれですか。",
+        options: [
+          "未来志向の文化では伝統や先祖・過去の栄光ばかりを重視し、将来の可能性や大きな計画には関心が薄い。",
+          "過去志向では伝統や歴史、現在志向では目の前のこと、未来志向では可能性や大きな計画が重視されやすい。",
+          "グローバル共通の効率性とローカルの嗜好の対立に対し、各国で人気の「最強商品」を他国にも展開して現地化する発想はAND思考の例である。",
+          "文化的対立や不和の背後には、双方に共通する目標や新たなビジネス機会が隠れている可能性がある。"
+        ],
+        answer: 0,
+        point: "過去志向＝伝統・歴史、現在志向＝目の前、未来志向＝可能性・大きな計画、と素直に対応づけて押さえましょう。",
+        explanation: "伝統や歴史・先祖を重んじるのは「過去志向」の特徴です。「未来志向」ではポテンシャル（可能性）や長期的な大きな計画が重視されます。"
+      },
+
+      // ==================== 第9回：カルチャーマップ（前半） ====================
+      {
+        session: "第9回：カルチャーマップ（前半）",
+        qType: "correct",
+        question: "エリン・メイヤーの『カルチャーマップ』における、ローコンテクスト／ハイコンテクスト間の行き違いを防ぐための実務的アドバイスとして、最も適切なものはどれですか。",
+        options: [
+          "多文化チームでは重要な合意事項をローコンテクストに明確に言語化し、会議後に議事録やメールで共有するとともに、相手のボディランゲージにも注意を払う。",
+          "ハイコンテクスト文化の人同士（例：日本人と中国人やイラン人）は暗黙の了解が100%共通しているため、議事録や確認は一切不要である。",
+          "ローコンテクスト文化の人と話すときは、あえて主語や結論を省いて「少し」「やや」などの曖昧な表現を多用する。",
+          "誤解を防ぐため、会議中は相手の表情やボディランゲージを一切見ず、契約書の文面だけを読み上げる。"
+        ],
+        answer: 0,
+        point: "実は最も誤解が表面化しにくく危険なのは「異なる前提を持つハイコンテクスト同士」です。多文化環境ではローコンテクスト化＋文書共有が鉄則です。",
+        explanation: "異なる国のハイコンテクスト同士は、互いに察し合おうとするのに前提となる文脈が違うため、誤解が言葉にならず潜行しやすい危険があります。多文化チームでは明確な言語化・議事録共有を基本としつつ、非言語サインも観察します。"
+      },
+      {
+        session: "第9回：カルチャーマップ（前半）",
+        qType: "correct",
+        question: "カルチャーマップの「評価（ネガティブなフィードバック）」と「説得」の尺度に関する説明として、正しいものはどれですか。",
+        options: [
+          "間接的評価では「少し」「やや」などのダウングレード表現が使われ、説得に備えては「なぜ有効か（理論・原理）」と「どう実行するか（事例・応用）」の両方を用意するとよい。",
+          "直接的評価の文化の人が率直に批判してくるのは、常に相手に対して個人的な悪意や侮辱の意図があるからである。",
+          "アメリカなどの応用優先の文化を説得する際は、具体的なデモや事例を一切見せず、延々と哲学的・理論的な前提だけを語るのが最も効果的である。",
+          "イギリス人の「もう少し考えてみてください」という言葉は、オランダ人にとっても「悪いアイデアなので却下」という意味で即座に伝わる。"
+        ],
+        answer: 0,
+        point: "評価ではダウングレード（間接）とアップグレード（直接）の違いを、説得では原理優先（Why）と応用優先（How）の両面準備を押さえましょう。",
+        explanation: "間接的評価のイギリス人が「もう少し考えてみて（＝悪い案）」と言っても、直接的評価のオランダ人には「もっと深めよう（＝良い案）」と誤解される事例が紹介されました。また説得ではWhy（理論）とHow（具体事例）の両方を用意し、相手に合わせて入り口を変えます。"
+      },
+      {
+        session: "第9回：カルチャーマップ（前半）",
+        qType: "wrong",
+        question: "カルチャーマップの「リード（階層主義／平等主義）」と「決断（合意志向／トップダウン）」に関する説明として、誤っているものはどれですか。",
+        options: [
+          "「大文字の決断（Decision）」とは、合意形成に時間をかけずトップが即座に仮決定し、実行しながら後から何度でも変更するスタイルを指す。",
+          "「大文字の決断」は十分に検討・合意して確定したら覆さないスタイルであり、「小文字の決断」は暫定的に決めて実行しながら柔軟に修正するスタイルである。",
+          "日本は「階層主義」でありながら意思決定は「合意志向（根回し・稟議）」という特徴的な組み合わせを持つ。",
+          "多文化チームでは、何を決めるかだけでなく「誰がどのように決めるか（意思決定の進め方自体）」を事前に合意しておくことが重要である。"
+        ],
+        answer: 0,
+        point: "大文字の決断（Decision）＝慎重に決めて確定したら変更しない、小文字の決断（decision）＝素早く仮決定して柔軟に変える、です。",
+        explanation: "「大文字の決断」は合意志向の文化（日本など）に多く、決定に時間はかかりますがリスクを事前に洗い出せるため実行が安定します。逆に素早く決めて後から修正するのが「小文字の決断」です。"
+      },
+      {
+        session: "第9回：カルチャーマップ（前半）",
+        qType: "wrong",
+        question: "カルチャーマップの「コミュニケーション」尺度における各国の位置づけや具体例の説明として、誤っているものはどれですか。",
+        options: [
+          "アメリカ・ブラジル・シンガポール・インドのような民族的多様性が高い国ほど、暗黙の了解に頼るハイコンテクストな伝え方になる傾向がある。",
+          "中国のホストが食事について「お気に召すかわからない」と謙遜したのを、アメリカ人が額面通りに受け取るのは文脈量の違いによるズレの例である。",
+          "イラン人家庭を訪れたドイツ人が「夕食を食べた」と答えても食事を勧められたのは、遠慮を汲み取るもてなし文化との違いによる。",
+          "カルチャーマップは価値観だけでなく、現場で観察しやすいビジネス上の振る舞いを8つの尺度で地図のように視覚化できる点が強みである。"
+        ],
+        answer: 0,
+        point: "民族的多様性が高い国（移民国家や多民族国家）では、共通の暗黙知がないため、誤解を防ぐ「ローコンテクスト」な伝え方が発達します。",
+        explanation: "アメリカ、ブラジル、シンガポール、インドなど国内の多様性が高い国では、暗黙の了解に頼ると対立や誤解が生じやすいため、重要なことを言葉で明確に伝えるローコンテクスト寄りのコミュニケーションが機能しやすくなります。"
+      },
+
+      // ==================== 第10回：カルチャーマップ（後半）と個人差 ====================
+      {
+        session: "第10回：カルチャーマップ（後半）と個人差",
+        qType: "correct",
+        question: "カルチャーマップの「信頼」尺度における「タスクベース」と「関係ベース」、および「桃型」「ココナツ型」の説明として、正しいものはどれですか。",
+        options: [
+          "タスクベースは仕事の成果・遂行を通じて信頼を築き、関係ベースは相手を知り人間関係を深めることで信頼を築く。日本は最初は慎重だが信頼すると深い「ココナツ型」に含まれる。",
+          "桃型は外側が硬く最初は打ち解けにくいが、一度親しくなると非常に深い関係になるタイプであり、日本が代表例である。",
+          "ココナツ型は初対面から非常に親しみやすく笑顔で接するが、内面のプライベートな領域にはなかなか踏み込ませないタイプである。",
+          "関係ベースの文化では、契約書にサインさえすれば食事の誘いを断っても相手との信頼関係には一切影響しない。"
+        ],
+        answer: 0,
+        point: "桃型（外は柔らかく中は硬い種：米国など）とココナツ型（外は硬く中は柔らかい：日本・ドイツなど）の対比を押さえましょう。",
+        explanation: "日本は関係ベース寄りかつココナツ型であり、最初の殻は硬めですが、一度信頼関係ができると長く深い付き合いになります。ナイジェリアでの食事の誘いを断ったデンマーク人の例のように、関係ベース文化では仕事外の交流が信頼構築に直結します。"
+      },
+      {
+        session: "第10回：カルチャーマップ（後半）と個人差",
+        qType: "correct",
+        question: "エリン・メイヤーの「カルチャープロフィールテスト（25項目）」および国別平均と個人の違いに関する説明として、正しいものはどれですか。",
+        options: [
+          "国ごとの位置は平均的な傾向を示す便宜上の点であり、個人の位置には生まれつきの性質と所属集団・経験による学習の両方が影響するため、国の平均とずれていても不適切ではない。",
+          "自分のテスト結果が日本の平均値と大きく異なっている場合、日本社会に不適合な異常値であるため直ちに矯正する必要がある。",
+          "個人のカルチャーマップ上の位置は生まれつき完全に固定されており、海外居住や異文化での就労経験を積んでも生涯一切変化しない。",
+          "25項目の質問は他者からの客観的評価のみで採点され、本人の主観的な回答は一切用いない。"
+        ],
+        answer: 0,
+        point: "国の平均と個人のギャップを「悪いこと」ではなく客観的な事実として捉えることで、生きやすさや他者の個性の尊重につながります。",
+        explanation: "個人の傾向は生まれ持った性質と、その後の経験・学習（講師の例では米英での生活や多国籍学生への指導経験など）によって形作られます。国の平均と自分とのズレを客観的に知ることは、自己理解と異文化対応の土台になります。"
+      },
+      {
+        session: "第10回：カルチャーマップ（後半）と個人差",
+        qType: "wrong",
+        question: "講義で紹介された「タスクベース」と「関係ベース」の文化摩擦の事例に関する説明として、誤っているものはどれですか。",
+        options: [
+          "プレゼン中にノルウェー側が効率のために食事をしながら聞いていた行為は、アルゼンチン側にも「非常に熱心で礼儀正しい態度」として好意的に受け取られた。",
+          "仕事が終わった後にナイジェリア側の食事の誘いを断ったデンマーク人の行動は、悪意はなくても関係ベースの信頼を損ねる原因となった。",
+          "タスクを着実に進めることに加え、可能であればランチや短い声かけで人間関係を築いておくと、トラブル発生時の立て直しに役立つ。",
+          "初対面の親しみやすさ（桃型の表面的なフレンドリーさ）だけを見て、すでに深い信頼関係が築けたと早合点しないことが重要である。"
+        ],
+        answer: 0,
+        point: "ノルウェー（タスク・効率重視）の「プレゼン中の食事」は、アルゼンチン（関係・礼儀重視）には「無関心・失礼」と受け取られました。",
+        explanation: "ノルウェー側には時間を効率的に使いたいという意図しかありませんでしたが、アルゼンチン側からは自分たちの提案に関心がないと誤解されました。どちらも悪意がなくても文化的前提の違いで誤解が生じる好例です。"
+      },
+      {
+        session: "第10回：カルチャーマップ（後半）と個人差",
+        qType: "wrong",
+        question: "カルチャーマップで自国の文化と自分自身の傾向を振り返る際の考え方として、誤っているものはどれですか。",
+        options: [
+          "自分の国の文化的な特徴はすべて論理的な理屈だけで100%説明できるため、暗黙的な背景や歴史とのつながりを調べる必要はない。",
+          "自分の国の文化という「空気」を客観的に認識して一旦受け止めると、自分とのギャップにどう向き合うかを選びやすくなり生きやすくなる。",
+          "カルチャープロフィールテストの各設問が8つの尺度のどれに対応しているかを考えながら答えることは、学びの復習として有効である。",
+          "経験豊富なグローバルマネージャーであっても、1〜2の要素だけで他文化を過度に単純化してしまうことがあるため、8側面で自己評価することが勧められている。"
+        ],
+        answer: 0,
+        point: "文化には暗黙知が多くすべてを理屈で割り切ることはできませんが、歴史や背景とのつながりを調べることで理解が深まります。",
+        explanation: "文化には言語化しにくい暗黙的な側面が多く、すべてを理屈だけで説明することはできません。それでも自国の文化と歴史・背景とのつながりを調べ、自分とのズレを客観視することが異文化理解力を高めます。"
+      },
+
+      // ==================== 第11回：ベネットのDMIS（前半：自文化中心的段階） ====================
+      {
+        session: "第11回：ベネットのDMIS（前半）",
+        qType: "correct",
+        question: "ミルトン・J・ベネットの「異文化感受性発達モデル（DMIS）」における前半3段階（自文化中心的段階）の正しい順序と内容はどれですか。",
+        options: [
+          "否認（差異に気づかない・無関心）→ 防衛（差異を脅威とみなし自文化を優越視）→ 最小化（『人類皆兄弟』と差異を軽視・曖昧化）。",
+          "防衛（差異を受け入れる）→ 否認（自文化を放棄する）→ 最小化（複数文化を統合する）。",
+          "最小化（差異を拒絶する）→ 受容（差異を無視する）→ 否認（自文化を相対化する）。",
+          "受容（差異を認める）→ 適応（振る舞いを変える）→ 統合（新たなアイデンティティを形成する）。"
+        ],
+        answer: 0,
+        point: "自文化中心的段階（自分の文化眼鏡を外せない段階）は「否認 → 防衛 → 最小化」の3段階です。",
+        explanation: "DMISの前半3段階は自分の文化を絶対基準とする「自文化中心的段階」であり、①否認（Denial）、②防衛（Defense）、③最小化（Minimization）の順に進みます。後半3段階が文化相対的段階（受容・適応・統合）です。"
+      },
+      {
+        session: "第11回：ベネットのDMIS（前半）",
+        qType: "correct",
+        question: "DMISの「最小化（Minimization）」段階の特徴と問題点を示す事例として、講義で取り上げられたものはどれですか。",
+        options: [
+          "Black Lives Matterをめぐる問いに「All Lives Matter（すべての命が大切）」という一般論で答えることで、特定の人種差別問題がぼやかされ軽視されたと受け止められ得る。",
+          "雪だるまの絵の中に紛れたパンダにまったく気づかない「選択的注意」の現象である。",
+          "京都の寺社で外国人観光客に対して「どうせ分からない」と一方的に禁止表示を出す態度である。",
+          "ルーマニアの大学教授が深夜に空港まで出迎えに来てくれたことで常識の違いに気づいたアハ体験である。"
+        ],
+        answer: 0,
+        point: "最小化は一見「平和的で立派な正論」に見えますが、多数派が少数派の抱える具体的な違いや痛みを無視・曖昧化してしまう段階です。",
+        explanation: "「人類皆兄弟」「すべての命が大切」といった一般論は一見良さそうに見えますが、実際に存在する文化的差異や少数派が直面している固有の課題を覆い隠してしまうため、まだ自文化中心的段階にとどまっていると位置づけられます。"
+      },
+      {
+        session: "第11回：ベネットのDMIS（前半）",
+        qType: "wrong",
+        question: "DMISの「否認（Denial）」および「防衛（Defense）」の段階に関する説明として、誤っているものはどれですか。",
+        options: [
+          "「防衛」の段階では、自分たちと異なる慣習を「違い」として対等に尊重し、文化に優劣はないと理解している。",
+          "「否認」の段階では、無関心や経験不足から異文化の人々を個人として見ず「外国人」「移民」などと一括りにする「非人間化」につながることがある。",
+          "「防衛」の段階では、世界を「私たち」と「彼ら」の二項対立で捉え、自文化の常識に沿わないものを「間違い（wrong）」と決めつけやすい。",
+          "DMISの6段階は必ずしも左から右へ一方向に直線的に進むわけではなく、つらい経験などによって前の段階へ戻ることもある。"
+        ],
+        answer: 0,
+        point: "文化に優劣をつけず「違い」として対等に認めるのは、壁を越えた先の「受容（文化相対的段階）」です。",
+        explanation: "「防衛」は差異に気づいた結果それを脅威と感じ、自文化を優位・他文化を劣位とみなして「違い」を「間違い」と判断してしまう段階です。違いを優劣なく認めるのは後半の「受容」段階です。"
+      },
+      {
+        session: "第11回：ベネットのDMIS（前半）",
+        qType: "wrong",
+        question: "講義で説明された、自文化中心的段階における心理的メカニズムと具体例の説明として、誤っているものはどれですか。",
+        options: [
+          "妊娠した人が街中のベビーカーに急に気づくようになる現象は、人間が常にあらゆる差異を偏りなく完全に認識できることを証明している。",
+          "雪だるまの絵に紛れたパンダを見過ごす例は、関心のない対象は視界に入っていても気づかない「選択的注意」を示している。",
+          "京都の寺社の注意書きでも、相手を信頼して理由を説明し依頼する表現と、分からないとみなして禁止する表現とでは背景の姿勢が異なる。",
+          "自文化中心的な防衛反応は生き物としての自然な側面もあるが、異なる人々と接し相手を信頼する経験を通じて乗り越えることが重要である。"
+        ],
+        answer: 0,
+        point: "妊娠後にベビーカーが目につくようになるのは「関心を持ったものだけが見える（＝関心がないものは見落とす）」選択的注意の例です。",
+        explanation: "人間はあらゆる情報を均等に認識しているわけではなく、関心のあるものだけを拾い上げる「選択的注意」が働きます。そのため「否認」段階では異文化の差異にすら気づかないことが起こります。"
+      },
+
+      // ==================== 第12回：ベネットのDMIS（後半：文化相対的段階） ====================
+      {
+        session: "第12回：ベネットのDMIS（後半）",
+        qType: "correct",
+        question: "DMISの後半3段階（文化相対的段階）における「受容」と「許容・寛容」の違い、および「適応」と「同化」の違いとして、正しいものはどれですか。",
+        options: [
+          "受容は対等な相手としてありのままを受け止めることであり（許容には『仕方なく我慢する』含みが残る）、適応は自文化を保ちつつ相手に合わせることである（同化は自文化を放棄し相手を絶対視する）。",
+          "許容・寛容こそが最も対等な姿勢であり、受容は仕方なく我慢して受け入れる不本意な態度を指す。",
+          "適応とは自分の文化的背景を完全に捨てて相手の文化に染まり切ることであり、同化と同じ意味である。",
+          "受容と適応の段階に達すると、自分のアイデンティティに迷いや葛藤が生じることは一切なくなる。"
+        ],
+        answer: 0,
+        point: "「受容 ≠ 許容（我慢）」「適応 ≠ 同化（自文化の放棄）」の区別はベネット理論の極めて重要なポイントです。",
+        explanation: "受容は金子みすゞの「みんなちがって、みんないい」のように対等に認める姿勢です。また適応は自分の文化的ルーツを保ちながら状況に応じて振る舞いを切り替える（スタイルスイッチング）ことであり、自文化を否定・放棄する同化とは本質的に異なります。"
+      },
+      {
+        session: "第12回：ベネットのDMIS（後半）",
+        qType: "correct",
+        question: "講義で紹介された「サードカルチャーキッズ（TCK）」の特徴と葛藤に関する説明として、最も適切なものはどれですか。",
+        options: [
+          "幼少期に複数文化間を移動する経験を通じて複眼的な視点を得る一方、周囲への適応にエネルギーを使い「どの文化にも属していない」というアイデンティティの揺らぎや葛藤を抱えやすい。",
+          "両親の母国（第一の文化）のみを絶対視し、居住国（第二の文化）の言語や習慣を一切学ばない子どものことを指す。",
+          "どの国に行っても常に1つの文化だけを自分の母国と即答でき、アイデンティティ形成が他の子どもより常に早まる。",
+          "サードカルチャーキッズが抱えるアイデンティティの揺らぎは成長の妨げにしかならず、異文化感受性の発達にはつながらない。"
+        ],
+        answer: 0,
+        point: "複数文化への適応（「適応の罠」・カメレオン状態）による葛藤はつらいものですが、それを乗り越えることが「統合」への成長の糧になります。",
+        explanation: "サードカルチャーキッズは複眼的な視点を獲得する強みがある一方、周囲に合わせることにエネルギーを割くため「本当の自分とは何か」「どこにも帰属していない」という葛藤が生じやすいとされます。この揺らぎは統合へ向かう成長機会にもなります。"
+      },
+      {
+        session: "第12回：ベネットのDMIS（後半）",
+        qType: "wrong",
+        question: "自文化中心的段階から文化相対的段階へ移行する転機となった、講師の「ルーマニア出張のアハ体験」に関する説明として、誤っているものはどれですか。",
+        options: [
+          "現地の大学教授が宿泊先の住所を事前に教えなかったのは、日本人講師を困らせて自文化の優位性を誇示するためだった。",
+          "教授にとっては大切な客を深夜でも空港まで迎えに行くことが敬意であり、住所を教えることは「自分で行ってください」と突き放すように感じられた。",
+          "この体験は、自分の常識だけが唯一の基準ではなく、相手には相手の善意に基づく別の常識があると気づく「アハ体験」として紹介された。",
+          "相手に善意があると信頼できることが、自分の文化眼鏡を外して異なる見方に開かれるための重要な前提となる。"
+        ],
+        answer: 0,
+        point: "自分の常識（住所を事前に教えてほしい）と相手の常識（空港まで迎えに行くのが敬意）のズレに気づいたエピソードです。",
+        explanation: "ルーマニアの教授は悪意ではなく、最大限の敬意とホスピタリティから深夜に空港まで出迎えました。この出来事は、相手の善意を信じることで自文化と他文化の「常識」の違いに気づくアハ体験の例です。"
+      },
+      {
+        session: "第12回：ベネットのDMIS（後半）",
+        qType: "wrong",
+        question: "DMISの最終段階である「統合（Integration）」に関する説明として、誤っているものはどれですか。",
+        options: [
+          "統合とは、外国へ移住して永住権を取得した人だけが到達できる段階であり、国内の身近な異なる集団との接触では経験し得ない。",
+          "統合では、異なる文化的世界観や基準を自分の一部として主体的に取り込み、振る舞いのレパートリーを広げ新たなアイデンティティを形成する。",
+          "講義では、多様な背景を持つオバマ元大統領の2016年広島スピーチが、加害者・被害者の単純な対立を超えて語る統合の表れとして解釈された。",
+          "統合の段階では、文化的文脈を主体的に行き来し、違いを人生の本質的で喜ばしい側面として歓迎することができる。"
+        ],
+        answer: 0,
+        point: "異文化感受性の成長は海外だけでなく、地域・学校・職場など身近な異なる集団との関わりを通じても経験できます。",
+        explanation: "統合は、複数の文化の良さを自分のものとして取り込み、状況に応じて主体的に選択できる状態です。異文化体験は外国に限らず、日常の身近な違いとの向き合い方を通じても育まれます。"
+      },
+
+      // ==================== 第13回：違いを楽しむための実践スキル ====================
+      {
+        session: "第13回：違いを楽しむ実践スキル",
+        qType: "correct",
+        question: "異文化に直面した際に有効な、フッサールの現象学的判断中止「エポケー（判断の保留）」と具体例の説明として、正しいものはどれですか。",
+        options: [
+          "自動的に浮かぶ良い・悪いの判断をいったん括弧に入れ、保育園に遅刻した親子へ推測を当てはめず「何かありましたか」と尋ねて事実（妹の発熱など）を確かめる姿勢。",
+          "相手の行動を見た瞬間に「時間の守れない文化だ」と素早く結論づけ、二度と質問しないようにする姿勢。",
+          "悪い判断だけを保留し、自分の文化から見て「良い・素晴らしい」と感じた判断は即座に相手へ押し付ける姿勢。",
+          "相手の話に一切耳を傾けず、自分の意見だけを大きな声で論理的に主張し続ける交渉テクニック。"
+        ],
+        answer: 0,
+        point: "良い判断であれ悪い判断であれ、反射的な「決めつけ」をいったん保留（括弧入れ）し、相手の視点から事実を聞くことがエポケーです。",
+        explanation: "保育園の遅刻の事例のように、文化的ステレオタイプで理由を推測して決めつけるのではなく、判断を保留して「何かありましたか」と開かれた質問をすることで、妹の発熱という本当の事情を知ることができます。"
+      },
+      {
+        session: "第13回：違いを楽しむ実践スキル",
+        qType: "correct",
+        question: "行動の意味を読み解く「文脈（コンテクスト）の4つの側面」と、韓国ドラマの飲酒シーンの例の説明として、正しいものはどれですか。",
+        options: [
+          "物理的環境・対人関係・状況や場面・共有されている概念や知識の4側面から捉え、韓国で目上の人の前で顔を横に向けて飲む行為は礼儀正しさの表現として理解できる。",
+          "韓国で目上の人と飲む際に顔を横に向けるのは、相手が嫌いで顔を見たくないことを示す失礼なマナー違反である。",
+          "文脈を読み解く際に重要なのは自分の文化の基準だけであり、物理的環境や対人関係などの周辺情報は無視してよい。",
+          "似ている文化圏（アジア同士など）や自分が住んだことのある国であれば、文脈を見落とす危険は一切ない。"
+        ],
+        answer: 0,
+        point: "「似ている・分かっているつもり」の文化ほど文脈を見落としやすいため、4つの側面（物理的環境・対人関係・状況場面・共有概念）を意識して観察することが大切です。",
+        explanation: "同じ行為でも文化的文脈を知らなければ誤解します。韓国では目上の人の前で正面を向いて飲まず顔を横に向けるのが礼儀です。4つの側面から観察・傾聴することで、自文化の眼鏡による誤解を防げます。"
+      },
+      {
+        session: "第13回：違いを楽しむ実践スキル",
+        qType: "wrong",
+        question: "カナダの大学で学ぶ中国人留学生と日本人留学生の事例で説明された「文脈の層」と「コンテクストシフティング」について、誤っているものはどれですか。",
+        options: [
+          "「コンテクストシフティング」とは、マクロな政治対立の枠組みに固定し続け、個人的な共通点や友情には一切目を向けないようにする技法である。",
+          "文脈はマクロ（社会・政治）、メゾ（大学・組織）、ミクロ（具体的な場面や個々の関係）の3つの層で捉えることができる。",
+          "SNSなどで同じ意見ばかりが反響・強化され異なる意見に触れにくくなる「エコーチェンバー現象」が、2人の関係をぎくしゃくさせる一因になり得る。",
+          "中国「対」日本を中国「と」日本に捉え直し、同じ大学で環境学を学ぶ仲間という共通点に視点をずらすことがコンテクストシフティングの例である。"
+        ],
+        answer: 0,
+        point: "コンテクストシフティングは、1つの単純化された対立枠組み（マクロ）から想像力を働かせて別の文脈（メゾ・ミクロの共通点）へ視点をずらすことです。",
+        explanation: "異文化の人間関係はマクロな政治・メディア報道の影響を受けやすいですが、コンテクストシフティングにより「同じ大学の留学生」「環境問題への関心」といった共通内集団アイデンティティへ視点を広げることで関係を捉え直せます。"
+      },
+      {
+        session: "第13回：違いを楽しむ実践スキル",
+        qType: "wrong",
+        question: "「マインドフルネス」および「異文化アライアンス」の説明として、誤っているものはどれですか。",
+        options: [
+          "「異文化アライアンス」とは、対立を避けるために互いの歴史や社会的アイデンティティには一切触れず、表面的な挨拶だけで済ませる関係のことである。",
+          "マインドフルネスとは、目の前のことに注意を向け、善悪を判断せずに自分や周囲の反応を少し距離を置いて客観的に見ることである。",
+          "異文化アライアンスでは、異なる文化的背景を持つ人々が、対立した歴史や社会的アイデンティティも含めて語り合うことで深く本質的につながる。",
+          "コンテクストは固定されたものではなく、自分のものの見方や視点の広げ方によって捉え方を変えることができる。"
+        ],
+        answer: 0,
+        point: "異文化アライアンスは表面的な付き合いではなく、歴史やアイデンティティを語り合って本質的につながる深い連携を指します。",
+        explanation: "異文化アライアンス（連携）とは、異なる背景を持つ人々がお互いの歴史や社会的アイデンティティも含めて真摯に語り合い、深い信頼とつながりを築くことです。"
+      },
+
+      // ==================== 第14回：多様性の葛藤とDE&I ====================
+      {
+        session: "第14回：多様性の葛藤とDE&I",
+        qType: "correct",
+        question: "多様性の尊重における「DE&I（多様性・公平性・包摂性）」の本質的意義と「インクルージョン」の位置づけとして、最も適切なものはどれですか。",
+        options: [
+          "異なる属性の人がただ集まるだけでなく、異なる視点・意見・能力を互いの中に取り込み、集団として新たな価値を生み出し変化・成長すること（インクルージョン）こそがゴールである。",
+          "多様性とは性別や国籍など外見から見える属性だけを指し、価値観や教育・家庭環境などの見えにくい違いは含まない。",
+          "DE&Iの目的は、異なる属性のグループ同士が干渉せず別々に活動する「不可侵性」を徹底することである。",
+          "「何でもありでこだわらない」という姿勢は、常に相手を最も深く尊重し包摂している理想的な状態である。"
+        ],
+        answer: 0,
+        point: "インクルージョン（包摂性）は、ベネットのDMISにおける「統合（インテグレーション）」と同じく、違いを取り込んで新たな自分・集団を創ることです。",
+        explanation: "講義では「インクルージョンこそDE&Iのゴール」であり、異なる意見や能力を取り込んで集団として変化・成長することが本質的意義だと説明されました。「何でもあり」は時に無関心（I don't care）と受け取られ得る点にも注意が必要です。"
+      },
+      {
+        session: "第14回：多様性の葛藤とDE&I",
+        qType: "correct",
+        question: "自分の無意識のバイアス（性別バイアスなど）に気づくための「セルフチェック」の2つのポイントとして、講義で紹介されたものはどれですか。",
+        options: [
+          "①「それは事実なのか、自分の推測・解釈なのか」を問うこと、②「相手が違うジェンダーや国・年齢でも同じ言い方をするか（What if questions）」を問うこと。",
+          "①「相手の出身国のホフステッドスコアを調べること」、②「自分の意見に賛成してくれる多数派の仲間を集めること」。",
+          "①「感情を完全に押し殺して発言しないこと」、②「すべての判断をAIやテスト結果に丸投げすること」。",
+          "①「自分と異なる意見の人をチームから外すこと」、②「過去の成功事例だけを絶対の正解として押し通すこと」。"
+        ],
+        answer: 0,
+        point: "「外国人はみんな文句を言う」「男だからロジカルに」といった発言に対し、「事実か推測か？」「別の属性の相手にもそう言うか？」と自問します。",
+        explanation: "無意識のバイアスを防ぐセルフチェックとして、①事実と推測（個人の意見）を分けること、②What if questions（もし相手が別のジェンダー・国籍・年齢だったら同じ表現を使うか？）と問い直すことが実践的スキルとして紹介されました。"
+      },
+      {
+        session: "第14回：多様性の葛藤とDE&I",
+        qType: "wrong",
+        question: "性の多様性（SOGI・LGBT）、エンパシー、心理的安全性に関する説明として、誤っているものはどれですか。",
+        options: [
+          "心理的安全性とは、周囲に気を使って自然に発生するものであるため、メンバー一人ひとりが自分の振る舞いを意識する必要はない。",
+          "SOGIは性的指向（Sexual Orientation）・性自認（Gender Identity）・ジェンダー表現（Gender Expression）の組み合わせであり、性的マイノリティはLGBTの4つに限られない。",
+          "エンパシー（共感）は英語で「誰かの靴を履く（put myself in someone's shoes）」と表現され、相手の立場になって考えることを意味する。",
+          "性の多様性や発達の多様性は近年突然増えたのではなく、従来は見えにくかったものが表面化してきたという見方が示された。"
+        ],
+        answer: 0,
+        point: "心理的安全性は「自然発生するもの」ではなく、一人ひとりが自分の振る舞いを意識し、互いに安心感を与え合うことで築くものです。",
+        explanation: "特に異文化環境では少数派であることへの恐れが強まりやすいため、心理的安全性は放置して自然に生まれるものではなく、メンバー全員が意識的な振る舞いによって築き上げ、違いを安心して表現できるようにすることが多文化共生の要点です。"
+      },
+      {
+        session: "第14回：多様性の葛藤とDE&I",
+        qType: "wrong",
+        question: "文化相対主義のジレンマと、ペリーの「知的倫理的発達のスキーム」に関する説明として、誤っているものはどれですか。",
+        options: [
+          "ペリーのスキームでは、偉い先生や権威者の中には常に絶対的で完璧な唯一の正解が存在するため、それに従えば葛藤は消えるとされている。",
+          "最初は正解と不正解を白黒で分ける「二元論（デュアリズム）」から始まり、曖昧さを知る「多元論」を経て、文脈の中で捉える段階へと発達する。",
+          "すべてを完璧に理解してくれる人は存在しないことを受け入れた上で、置かれた文脈の中で自分が責任を持って選択し真摯に伝えることが重要である。",
+          "自分の選択もまた社会の多様性の一部であり、お互いを尊重しつつそれぞれが責任を引き受けて選択していくことが求められる。"
+        ],
+        answer: 0,
+        point: "誰の中にも絶対の正解はないことを受け入れ、文脈の中で自分の責任として選択し伝える（コミットメント）ことが多様性と選択の本質です。",
+        explanation: "尊敬する先生の発言に傷ついた学生の例を通じ、どんなに立派な人でもすべてを完璧に理解し正解を持っているわけではないこと、その上で文脈の中で自ら責任を持って選択し意見を表現することが多様性の一部であると説かれました。"
+      },
+
+      // ==================== 第15回：異文化理解の総括とゲスト対談 ====================
+      {
+        session: "第15回：総括とゲスト対談",
+        qType: "correct",
+        question: "最終回のゲスト対談を聞く際の姿勢や、個人の異文化体験を捉える視点として、講義で提案されたものはどれですか。",
+        options: [
+          "すぐに良し悪しを判断したり解釈したりせず、自分の判断をいったん保留して相手の視点に立って受け止める「マインドフルネス」の姿勢で聞く。",
+          "ゲストがDMISの「統合」段階にいるかどうかを採点し、左側の段階（否認・防衛など）を経験した人は失敗例として切り捨てる。",
+          "ゲストの発言が自国のカルチャーマップ平均値と一致しているかだけを確認し、一致しない発言は無視する。",
+          "ゲストの外見や国籍・民族のラベルから発言の意図を先読みし、話を聞く前に結論を決めておく。"
+        ],
+        answer: 0,
+        point: "誰かがどの段階にいるかに優劣をつけるのではなく、判断を保留して相手の経験の中での揺らぎや気づきに耳を傾けることが大切です。",
+        explanation: "最終回では、5つの文化クラスター（儒教アジア・南アジア・ラテンアメリカ・アングロ・中東）に関わるゲストの体験談を、良し悪しの即断を保留するマインドフルネスの姿勢で聞き、これまでの理論と照らし合わせて振り返ることが提案されました。"
+      },
+      {
+        session: "第15回：総括とゲスト対談",
+        qType: "correct",
+        question: "異文化環境での「カメレオン状態」や「アイデンティティ」の捉え方に関する最終回の総括として、最も適切なものはどれですか。",
+        options: [
+          "カメレオン状態には自分らしさを見失うつらい葛藤の面と、状況に応じて柔軟に適応できる強みの面の両方があり、アイデンティティは国籍などのラベルだけでなく本人の主観で捉えるものである。",
+          "カメレオン状態は常に自分を見失う悪い現象のみを指し、状況に合わせて振る舞いを変えることは一切望ましくない。",
+          "個人のアイデンティティはパスポートの国籍と外見だけで客観的に確定するため、本人の主観的感覚は考慮されない。",
+          "異文化の中でステレオタイプや偏見を感じたときは、自分の振る舞いを見直す必要はなく即座に対話を打ち切るべきである。"
+        ],
+        answer: 0,
+        point: "適応の過程での揺らぎ（カメレオン状態）には負の側面も正の側面もあり、違いを成長の糧にしていく視点が総括として示されました。",
+        explanation: "異なる環境で過度に合わせようとすると自分を見失う葛藤が生じますが、柔軟に適応できる良い意味のカメレオン状態にもなり得ます。またアイデンティティは外部からのラベリングではなく本人が主観的に持つものとして尊重されます。"
+      },
+      {
+        session: "第15回：総括とゲスト対談",
+        qType: "wrong",
+        question: "最終回のゲスト対談の設計と、カルチャープロフィールテストの活用に関する説明として、誤っているものはどれですか。",
+        options: [
+          "ゲストのカルチャープロフィールテストの結果は、全員が自分の出身国の平均値と寸分違わず完全に一致していた。",
+          "全6セクションのうち5セクションがゲストとの対談であり、これまでの理論を実体験と照らし合わせて理解を深める構成になっている。",
+          "同じ文化に属していても個人の経験は大きく異なるため、プロフィールテストの結果には国の平均値とのギャップが表れる。",
+          "プロフィールテストは25項目の自己申告に基づいており、個人の行動パターンや思考パターンの傾向を対談の参考として用いている。"
+        ],
+        answer: 0,
+        point: "「個人がその国の平均値であるわけがない」というのがカルチャーマップ活用の重要な前提です。",
+        explanation: "講師自身のカルチャーマップが日本平均と異なっていたのと同様に、ゲスト一人ひとりの結果も多様な生活・仕事経験が反映されるため、国の平均値とは異なる位置に分布します。"
+      },
+      {
+        session: "第15回：総括とゲスト対談",
+        qType: "wrong",
+        question: "異文化理解の授業全体を通じたまとめとして、講義の趣旨に反する（誤っている）ものはどれですか。",
+        options: [
+          "表面的に見える国籍・外見・振る舞いだけで相手を素早く分類してしまえば、目に見えない価値観や思考パターンを探る手間を省ける。",
+          "DMISでは右端の段階にいることが絶対的な優劣のゴールというより、経験の中での揺らぎや苦労を通じて成長していく過程に目を向けることが大切である。",
+          "サードカルチャーキッズは「どの文化も自分の文化ではない」と感じる可能性も、「複数の文化すべてを自分のもの」と捉える可能性もある。",
+          "ステレオタイプや偏見を感じた場面であっても、少し距離を置いて自分や周囲の振る舞いを見直すきっかけにすることができる。"
+        ],
+        answer: 0,
+        point: "表面的な属性や振る舞いだけで判断せず、氷山の水面下にある「目に見えない価値観や思考パターン」に目を向けることが異文化理解の核心です。",
+        explanation: "授業全体を通じて繰り返し強調されたのは、外見や国籍などのラベリング・ステレオタイプで相手を決めつけず、その奥にある価値観や文脈、個人の主観的アイデンティティを丁寧に理解しようとする姿勢です。"
+      }
+    ];
+
+    // 選択肢のランダムシャッフル（Fisher-Yates）
+    function shuffleOptions(questionObj) {
+      const indexedOptions = questionObj.options.map((text, idx) => ({
+        text,
+        isTarget: idx === questionObj.answer
+      }));
+
+      for (let i = indexedOptions.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [indexedOptions[i], indexedOptions[j]] = [indexedOptions[j], indexedOptions[i]];
+      }
+
+      return {
+        ...questionObj,
+        options: indexedOptions.map((item) => item.text),
+        answer: indexedOptions.findIndex((item) => item.isTarget)
+      };
+    }
+
+    function buildQuestionSet(difficulty) {
+      return standardQuestions.map((q) => {
+        const shuffled = shuffleOptions(q);
+        if (difficulty === "basic") {
+          return {
+            ...shuffled,
+            question: "【基礎確認】" + shuffled.question
+          };
+        } else if (difficulty === "advanced") {
+          return {
+            ...shuffled,
+            question: "【発展演習】" + shuffled.question
+          };
+        }
+        return shuffled;
+      });
+    }
+
+    // =========================================================================
+    // 2. アプリケーション状態管理 & ローカルストレージ永続化
+    // =========================================================================
+    const STORAGE_KEY = "cross_cultural_quiz_60_v1";
+
+    let currentDifficulty = "standard";
+    let questions = [];
+    let currentIndex = 0;
+    let isCompleted = false;
+
+    // 各問題の回答状態:
+    // { selectedOption: number|null, isCorrect: boolean|null, reviewed: boolean }
+    let userStates = [];
+
+    function saveProgress() {
+      try {
+        const payload = {
+          currentDifficulty,
+          questions,
+          currentIndex,
+          isCompleted,
+          userStates,
+          updatedAt: Date.now()
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      } catch (err) {
+        console.warn("回答状況の保存に失敗しました:", err);
+      }
+    }
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return false;
+        const parsed = JSON.parse(raw);
+
+        if (
+          parsed &&
+          Array.isArray(parsed.questions) &&
+          parsed.questions.length === standardQuestions.length &&
+          Array.isArray(parsed.userStates) &&
+          parsed.userStates.length === standardQuestions.length &&
+          typeof parsed.currentIndex === "number" &&
+          parsed.currentIndex >= 0 &&
+          parsed.currentIndex < standardQuestions.length
+        ) {
+          currentDifficulty = parsed.currentDifficulty || "standard";
+          questions = parsed.questions;
+          currentIndex = parsed.currentIndex;
+          isCompleted = Boolean(parsed.isCompleted);
+          userStates = parsed.userStates;
+          return true;
+        }
+      } catch (err) {
+        console.warn("回答状況の復元に失敗しました:", err);
+      }
+      return false;
+    }
+
+    function initStates() {
+      userStates = questions.map(() => ({
+        selectedOption: null,
+        isCorrect: null,
+        reviewed: false
+      }));
+      currentIndex = 0;
+      isCompleted = false;
+    }
+
+    // =========================================================================
+    // 3. DOM要素の取得
+    // =========================================================================
+    const quizView = document.getElementById("quiz-view");
+    const reviewView = document.getElementById("review-view");
+    const resultView = document.getElementById("result-view");
+
+    const sessionSelector = document.getElementById("session-selector");
+    const progressBar = document.getElementById("progress-bar");
+    const btnResetProgress = document.getElementById("btn-reset-progress");
+    const resetModal = document.getElementById("reset-modal");
+    const btnCancelReset = document.getElementById("btn-cancel-reset");
+    const btnConfirmReset = document.getElementById("btn-confirm-reset");
+
+    const btnTransfer = document.getElementById("btn-transfer");
+    const transferModal = document.getElementById("transfer-modal");
+    const btnCloseTransfer = document.getElementById("btn-close-transfer");
+    const btnCopyCode = document.getElementById("btn-copy-code");
+    const copyStatusMsg = document.getElementById("copy-status-msg");
+    const importCodeInput = document.getElementById("import-code-input");
+    const btnImportCode = document.getElementById("btn-import-code");
+    const importStatusMsg = document.getElementById("import-status-msg");
+
+    const sessionTag = document.getElementById("session-tag");
+    const qtypeTag = document.getElementById("qtype-tag");
+    const questionNumber = document.getElementById("question-number");
+    const statusTag = document.getElementById("status-tag");
+    const questionText = document.getElementById("question-text");
+    const optionsContainer = document.getElementById("options-container");
+    const answerFeedback = document.getElementById("answer-feedback");
+    const feedbackHeader = document.getElementById("feedback-header");
+    const feedbackBody = document.getElementById("feedback-body");
+
+    const btnPrev = document.getElementById("btn-prev");
+    const btnReview = document.getElementById("btn-review");
+    const btnNext = document.getElementById("btn-next");
+    const btnNextLabel = document.getElementById("btn-next-label");
+
+    const reviewQBadge = document.getElementById("review-q-badge");
+    const reviewQuestionText = document.getElementById("review-question-text");
+    const reviewCorrectAnswer = document.getElementById("review-correct-answer");
+    const reviewPointText = document.getElementById("review-point-text");
+    const reviewExplanationText = document.getElementById("review-explanation-text");
+    const btnBackToQuestion = document.getElementById("btn-back-to-question");
+
+    // =========================================================================
+    // 4. 画面描画・ロジック
+    // =========================================================================
+    function renderQuestion() {
+      quizView.classList.remove("hidden");
+      reviewView.classList.add("hidden");
+      resultView.classList.add("hidden");
+
+      const q = questions[currentIndex];
+      const state = userStates[currentIndex];
+
+      // ヘッダー・ステータス更新
+      sessionTag.textContent = q.session;
+      if (q.qType === "wrong") {
+        qtypeTag.textContent = "誤っているものを選択";
+        qtypeTag.className = "inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800";
+      } else {
+        qtypeTag.textContent = "正しいものを選択";
+        qtypeTag.className = "inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-sky-100 text-sky-800";
+      }
+
+      questionNumber.textContent = `第 ${currentIndex + 1} 問 / 全 ${questions.length} 問`;
+      progressBar.style.width = `${((currentIndex + 1) / questions.length) * 100}%`;
+
+      // ドロップダウン同期（各回4問ずつ）
+      const sessionStartIdx = Math.floor(currentIndex / 4) * 4;
+      sessionSelector.value = String(sessionStartIdx);
+
+      // 回答状態バッジ更新
+      if (state.reviewed) {
+        statusTag.textContent = "見直し済（不正解扱い）";
+        statusTag.className = "text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800";
+      } else if (state.selectedOption !== null) {
+        if (state.isCorrect) {
+          statusTag.textContent = "正解";
+          statusTag.className = "text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800";
+        } else {
+          statusTag.textContent = "不正解";
+          statusTag.className = "text-xs font-bold px-2.5 py-1 rounded-full bg-rose-100 text-rose-800";
+        }
+      } else {
+        statusTag.textContent = "未回答";
+        statusTag.className = "text-xs font-medium px-2.5 py-1 rounded-full bg-slate-200 text-slate-700";
+      }
+
+      // 問題文表示
+      questionText.textContent = q.question;
+
+      // 選択肢生成
+      optionsContainer.innerHTML = "";
+      const labels = ["A", "B", "C", "D"];
+
+      q.options.forEach((optText, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+
+        let baseStyle = "w-full text-left p-4 rounded-xl border-2 transition flex items-start gap-3.5 ";
+        let badgeStyle = "w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold flex-shrink-0 mt-0.5 ";
+
+        if (state.selectedOption === null) {
+          baseStyle += "border-slate-200 bg-white hover:border-teal-400 hover:bg-teal-50/40 text-slate-800";
+          badgeStyle += "bg-slate-100 text-slate-700";
+        } else {
+          if (idx === q.answer) {
+            baseStyle += "border-emerald-500 bg-emerald-50 text-emerald-950 font-medium";
+            badgeStyle += "bg-emerald-600 text-white";
+          } else if (idx === state.selectedOption && idx !== q.answer) {
+            baseStyle += "border-rose-400 bg-rose-50 text-rose-950";
+            badgeStyle += "bg-rose-600 text-white";
+          } else {
+            baseStyle += "border-slate-200 bg-slate-50/60 text-slate-500";
+            badgeStyle += "bg-slate-200 text-slate-600";
+          }
+        }
+
+        btn.className = baseStyle;
+        btn.innerHTML = `
+          <span class="${badgeStyle}">${labels[idx]}</span>
+          <span class="text-sm sm:text-base leading-relaxed">${optText}</span>
+        `;
+
+        btn.addEventListener("click", () => handleSelectOption(idx));
+        optionsContainer.appendChild(btn);
+      });
+
+      // 選択後の簡易フィードバック表示
+      if (state.selectedOption !== null) {
+        answerFeedback.classList.remove("hidden");
+        if (state.reviewed) {
+          answerFeedback.className = "mt-5 p-4 rounded-xl border border-amber-200 bg-amber-50 text-sm leading-relaxed";
+          feedbackHeader.className = "font-bold text-amber-800 flex items-center gap-2 mb-1";
+          feedbackHeader.innerHTML = `<i class="fa-solid fa-circle-info"></i> <span>見直し済みのため、この問題は間違いとしてカウントされます</span>`;
+          feedbackBody.textContent = q.explanation;
+        } else if (state.isCorrect) {
+          answerFeedback.className = "mt-5 p-4 rounded-xl border border-emerald-200 bg-emerald-50 text-sm leading-relaxed";
+          feedbackHeader.className = "font-bold text-emerald-800 flex items-center gap-2 mb-1";
+          feedbackHeader.innerHTML = `<i class="fa-solid fa-circle-check"></i> <span>正解です！</span>`;
+          feedbackBody.textContent = q.explanation;
+        } else {
+          answerFeedback.className = "mt-5 p-4 rounded-xl border border-rose-200 bg-rose-50 text-sm leading-relaxed";
+          feedbackHeader.className = "font-bold text-rose-800 flex items-center gap-2 mb-1";
+          feedbackHeader.innerHTML = `<i class="fa-solid fa-circle-xmark"></i> <span>不正解です（正解：${labels[q.answer]}）</span>`;
+          feedbackBody.textContent = q.explanation;
+        }
+      } else {
+        answerFeedback.classList.add("hidden");
+      }
+
+      // ナビゲーションボタン制御
+      btnPrev.disabled = (currentIndex === 0);
+      btnNextLabel.textContent = (currentIndex === questions.length - 1) ? "結果を見る" : "次へ";
+    }
+
+    // 選択肢タップ時の処理
+    function handleSelectOption(optIdx) {
+      const q = questions[currentIndex];
+      const state = userStates[currentIndex];
+
+      if (state.selectedOption === null) {
+        state.selectedOption = optIdx;
+        if (state.reviewed) {
+          state.isCorrect = false;
+        } else {
+          state.isCorrect = (optIdx === q.answer);
+        }
+      } else {
+        state.selectedOption = optIdx;
+      }
+      saveProgress();
+      renderQuestion();
+    }
+
+    // 「見直し」ボタンタップ時の処理
+    function handleReviewClick() {
+      const q = questions[currentIndex];
+      const state = userStates[currentIndex];
+      const labels = ["A", "B", "C", "D"];
+
+      // 見直しをタップした場合は間違いにカウント
+      state.reviewed = true;
+      state.isCorrect = false;
+      saveProgress();
+
+      // 解説画面の内容をセット
+      reviewQBadge.textContent = `第 ${currentIndex + 1} 問`;
+      reviewQuestionText.textContent = q.question;
+      reviewCorrectAnswer.textContent = `${labels[q.answer]}. ${q.options[q.answer]}`;
+      reviewPointText.textContent = q.point;
+      reviewExplanationText.textContent = q.explanation;
+
+      // ビュー切り替え
+      quizView.classList.add("hidden");
+      resultView.classList.add("hidden");
+      reviewView.classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // 全問終了後の結果表示
+    function showResults() {
+      isCompleted = true;
+      saveProgress();
+
+      quizView.classList.add("hidden");
+      reviewView.classList.add("hidden");
+      resultView.classList.remove("hidden");
+      progressBar.style.width = "100%";
+
+      let correctCount = 0;
+      let reviewedCount = 0;
+
+      userStates.forEach((st) => {
+        if (st.reviewed) {
+          reviewedCount++;
+        } else if (st.isCorrect === true) {
+          correctCount++;
+        }
+      });
+
+      const wrongCount = questions.length - correctCount;
+
+      document.getElementById("score-correct").textContent = `${correctCount} 問`;
+      document.getElementById("score-wrong").textContent = `${wrongCount} 問`;
+      document.getElementById("score-reviewed").textContent = `${reviewedCount} 問`;
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // =========================================================================
+    // 5. イベントリスナー設定
+    // =========================================================================
+    btnPrev.addEventListener("click", () => {
+      if (currentIndex > 0) {
+        currentIndex--;
+        isCompleted = false;
+        saveProgress();
+        renderQuestion();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    });
+
+    btnReview.addEventListener("click", () => {
+      handleReviewClick();
+    });
+
+    btnBackToQuestion.addEventListener("click", () => {
+      renderQuestion();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    btnNext.addEventListener("click", () => {
+      if (currentIndex < questions.length - 1) {
+        currentIndex++;
+        saveProgress();
+        renderQuestion();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else {
+        showResults();
+      }
+    });
+
+    sessionSelector.addEventListener("change", (e) => {
+      currentIndex = Number(e.target.value);
+      isCompleted = false;
+      saveProgress();
+      renderQuestion();
+    });
+
+    // リセットボタンと確認モーダル
+    btnResetProgress.addEventListener("click", () => {
+      resetModal.classList.remove("hidden");
+    });
+
+    btnCancelReset.addEventListener("click", () => {
+      resetModal.classList.add("hidden");
+    });
+
+    resetModal.addEventListener("click", (e) => {
+      if (e.target === resetModal) {
+        resetModal.classList.add("hidden");
+      }
+    });
+
+    btnConfirmReset.addEventListener("click", () => {
+      resetModal.classList.add("hidden");
+      questions = buildQuestionSet(currentDifficulty);
+      initStates();
+      saveProgress();
+      renderQuestion();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    // 引き継ぎモーダル操作
+    btnTransfer.addEventListener("click", () => {
+      copyStatusMsg.classList.add("hidden");
+      importStatusMsg.classList.add("hidden");
+      importCodeInput.value = "";
+      transferModal.classList.remove("hidden");
+    });
+
+    btnCloseTransfer.addEventListener("click", () => {
+      transferModal.classList.add("hidden");
+    });
+
+    transferModal.addEventListener("click", (e) => {
+      if (e.target === transferModal) {
+        transferModal.classList.add("hidden");
+      }
+    });
+
+    btnCopyCode.addEventListener("click", () => {
+      try {
+        const exportObj = {
+          v: 1,
+          d: currentDifficulty,
+          i: currentIndex,
+          c: isCompleted,
+          q: questions.map((q) => ({ o: q.options, a: q.answer })),
+          s: userStates
+        };
+        const jsonStr = JSON.stringify(exportObj);
+        const encoded = btoa(unescape(encodeURIComponent(jsonStr)));
+
+        const tempArea = document.createElement("textarea");
+        tempArea.value = encoded;
+        document.body.appendChild(tempArea);
+        tempArea.select();
+        document.execCommand("copy");
+        document.body.removeChild(tempArea);
+
+        copyStatusMsg.textContent = "引き継ぎコードをコピーしました！メモ帳等に貼り付けて別端末へ送れます。";
+        copyStatusMsg.classList.remove("hidden");
+      } catch (err) {
+        copyStatusMsg.textContent = "コピーに失敗しました。もう一度お試しください。";
+        copyStatusMsg.classList.remove("hidden");
+      }
+    });
+
+    btnImportCode.addEventListener("click", () => {
+      try {
+        const rawCode = importCodeInput.value.trim();
+        if (!rawCode) {
+          importStatusMsg.textContent = "引き継ぎコードを入力してください。";
+          importStatusMsg.className = "text-xs text-rose-600 font-semibold mt-2 text-center";
+          importStatusMsg.classList.remove("hidden");
+          return;
+        }
+        const jsonStr = decodeURIComponent(escape(atob(rawCode)));
+        const data = JSON.parse(jsonStr);
+
+        if (
+          data &&
+          Array.isArray(data.q) &&
+          data.q.length === standardQuestions.length &&
+          Array.isArray(data.s) &&
+          data.s.length === standardQuestions.length
+        ) {
+          currentDifficulty = data.d || "standard";
+          currentIndex = Math.min(Math.max(0, Number(data.i) || 0), standardQuestions.length - 1);
+          isCompleted = Boolean(data.c);
+          userStates = data.s;
+
+          questions = standardQuestions.map((baseQ, idx) => {
+            const prefix =
+              currentDifficulty === "basic" ? "【基礎確認】" :
+              currentDifficulty === "advanced" ? "【発展演習】" : "";
+            return {
+              ...baseQ,
+              question: prefix + baseQ.question,
+              options: data.q[idx].o,
+              answer: data.q[idx].a
+            };
+          });
+
+          saveProgress();
+          transferModal.classList.add("hidden");
+          if (isCompleted) {
+            showResults();
+          } else {
+            renderQuestion();
+          }
+        } else {
+          throw new Error("Invalid format");
+        }
+      } catch (err) {
+        importStatusMsg.textContent = "コードの形式が正しくありません。全文を正確に貼り付けてください。";
+        importStatusMsg.className = "text-xs text-rose-600 font-semibold mt-2 text-center";
+        importStatusMsg.classList.remove("hidden");
+      }
+    });
+
+    // 全問終了後の難易度選択ボタン
+    document.querySelectorAll(".difficulty-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const selectedDiff = btn.getAttribute("data-difficulty");
+        currentDifficulty = selectedDiff;
+
+        questions = buildQuestionSet(selectedDiff);
+        initStates();
+        saveProgress();
+        renderQuestion();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    });
+
+    // ページ離脱・バックグラウンド移行時にも念のため保存
+    window.addEventListener("pagehide", saveProgress);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "hidden") {
+        saveProgress();
+      }
+    });
+
+    // 初期起動（保存データがあれば続きから復元、なければ新規作成）
+    if (loadProgress()) {
+      if (isCompleted) {
+        showResults();
+      } else {
+        renderQuestion();
+      }
+    } else {
+      questions = buildQuestionSet(currentDifficulty);
+      initStates();
+      saveProgress();
+      renderQuestion();
+    }
+  </script>
+</body>
+</html>

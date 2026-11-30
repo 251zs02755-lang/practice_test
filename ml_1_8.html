@@ -1,0 +1,1259 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>機械学習概論 模擬問題演習（全40問）</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans JP', sans-serif;
+    }
+    .fade-in {
+      animation: fadeIn 0.25s ease-in-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col justify-between selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- ヘッダー -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-20 shadow-sm">
+    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold shadow-sm">
+          <i class="fa-solid fa-brain"></i>
+        </div>
+      </div>
+
+      <!-- 回別ジャンプ＆リセット -->
+      <div class="flex items-center gap-2">
+        <select id="session-selector" aria-label="回を選択" class="text-xs sm:text-sm bg-slate-100 border border-slate-200 rounded-lg px-2.5 py-1.5 font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <option value="0">第1回（Q1〜Q5）</option>
+          <option value="5">第2回（Q6〜Q10）</option>
+          <option value="10">第3回（Q11〜Q15）</option>
+          <option value="15">第4回（Q16〜Q20）</option>
+          <option value="20">第5回（Q21〜Q25）</option>
+          <option value="25">第6回（Q26〜Q30）</option>
+          <option value="30">第7回（Q31〜Q35）</option>
+          <option value="35">第8回（Q36〜Q40）</option>
+        </select>
+        <button id="btn-reset-progress" type="button" title="回答履歴をリセットして最初から始める" class="text-xs bg-slate-100 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 border border-slate-200 rounded-lg px-2.5 py-1.5 font-medium text-slate-600 transition flex items-center gap-1">
+          <i class="fa-solid fa-rotate-right"></i>
+          <span class="hidden sm:inline">リセット</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- プログレスバー -->
+    <div class="w-full bg-slate-100 h-1.5">
+      <div id="progress-bar" class="bg-indigo-600 h-1.5 transition-all duration-300" style="width: 2.5%;"></div>
+    </div>
+  </header>
+
+  <!-- メインコンテンツ -->
+  <main class="flex-grow max-w-3xl w-full mx-auto px-4 py-6 sm:py-8">
+
+    <!-- 問題表示ビュー -->
+    <section id="quiz-view" class="fade-in">
+      <!-- ステータスバー -->
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div class="flex items-center gap-2">
+          <span id="session-tag" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-100 text-indigo-800">
+            第1回：オリエンテーション
+          </span>
+          <span id="question-number" class="text-sm font-bold text-slate-600">
+            第 1 問 / 全 40 問
+          </span>
+        </div>
+        <div id="status-tag" class="text-xs font-medium px-2.5 py-1 rounded-full bg-slate-200 text-slate-700">
+          未回答
+        </div>
+      </div>
+
+      <!-- 問題カード -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-7 mb-5">
+        <h2 id="question-text" class="text-base sm:text-lg font-bold text-slate-900 leading-relaxed mb-6">
+          問題を読み込み中...
+        </h2>
+
+        <!-- 選択肢リスト -->
+        <div id="options-container" class="space-y-3">
+          <!-- JSで動的生成 -->
+        </div>
+
+        <!-- 回答フィードバック（選択後に簡易表示） -->
+        <div id="answer-feedback" class="hidden mt-5 p-4 rounded-xl border text-sm leading-relaxed">
+          <div id="feedback-header" class="font-bold flex items-center gap-2 mb-1"></div>
+          <p id="feedback-body" class="text-slate-700"></p>
+        </div>
+      </div>
+
+      <!-- 下部ナビゲーションアイコンボタン：「戻る」「見直し」「次へ」 -->
+      <div class="grid grid-cols-3 gap-3 sm:gap-4 mt-6">
+        <button id="btn-prev" type="button" class="flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2 py-3.5 px-3 rounded-2xl bg-white border border-slate-300 text-slate-700 font-semibold text-sm shadow-sm hover:bg-slate-50 active:scale-[0.98] transition disabled:opacity-40 disabled:pointer-events-none">
+          <i class="fa-solid fa-arrow-left text-base"></i>
+          <span>戻る</span>
+        </button>
+
+        <button id="btn-review" type="button" class="flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2 py-3.5 px-3 rounded-2xl bg-amber-500 text-white font-bold text-sm shadow-sm hover:bg-amber-600 active:scale-[0.98] transition">
+          <i class="fa-solid fa-book-open-reader text-base"></i>
+          <span>見直し</span>
+        </button>
+
+        <button id="btn-next" type="button" class="flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2 py-3.5 px-3 rounded-2xl bg-indigo-600 text-white font-bold text-sm shadow-sm hover:bg-indigo-700 active:scale-[0.98] transition">
+          <span id="btn-next-label">次へ</span>
+          <i class="fa-solid fa-arrow-right text-base"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- 「見直し」解説ビュー（タップ時に切り替え表示し、問題に戻れる） -->
+    <section id="review-view" class="hidden fade-in">
+      <div class="bg-white rounded-2xl shadow-md border border-amber-200 overflow-hidden">
+        <div class="bg-amber-500 text-white px-5 py-4 flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <i class="fa-solid fa-lightbulb text-xl"></i>
+            <div>
+              <h2 class="font-bold text-base sm:text-lg">問題のポイントと解答の解説</h2>
+              <p class="text-xs text-amber-100">※「見直し」を使用したため、この問題は不正解として記録されました</p>
+            </div>
+          </div>
+          <span id="review-q-badge" class="bg-white/20 text-white text-xs font-bold px-2.5 py-1 rounded-full">Q1</span>
+        </div>
+
+        <div class="p-5 sm:p-7 space-y-5">
+          <!-- 対象の問題文 -->
+          <div class="bg-slate-50 rounded-xl p-4 border border-slate-200">
+            <div class="text-xs font-bold text-slate-500 mb-1">対象の問題</div>
+            <p id="review-question-text" class="text-sm sm:text-base font-semibold text-slate-800"></p>
+          </div>
+
+          <!-- 正解表示 -->
+          <div class="bg-emerald-50 rounded-xl p-4 border border-emerald-200">
+            <div class="text-xs font-bold text-emerald-700 mb-1 flex items-center gap-1.5">
+              <i class="fa-solid fa-circle-check"></i>
+              <span>正解の選択肢</span>
+            </div>
+            <p id="review-correct-answer" class="text-sm sm:text-base font-bold text-emerald-900"></p>
+          </div>
+
+          <!-- 問題のポイント -->
+          <div class="bg-amber-50 rounded-xl p-4 border border-amber-200">
+            <div class="text-xs font-bold text-amber-800 mb-1.5 flex items-center gap-1.5">
+              <i class="fa-solid fa-key"></i>
+              <span>この問題のポイント</span>
+            </div>
+            <p id="review-point-text" class="text-sm text-slate-800 leading-relaxed"></p>
+          </div>
+
+          <!-- 解答の解説 -->
+          <div class="bg-indigo-50/60 rounded-xl p-4 border border-indigo-100">
+            <div class="text-xs font-bold text-indigo-800 mb-1.5 flex items-center gap-1.5">
+              <i class="fa-solid fa-chalkboard-user"></i>
+              <span>解答の詳細解説</span>
+            </div>
+            <p id="review-explanation-text" class="text-sm text-slate-800 leading-relaxed"></p>
+          </div>
+
+          <!-- 問題に戻るボタン -->
+          <div class="pt-2">
+            <button id="btn-back-to-question" type="button" class="w-full py-3.5 px-5 rounded-2xl bg-slate-900 text-white font-bold text-sm sm:text-base shadow-sm hover:bg-slate-800 active:scale-[0.99] transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-rotate-left"></i>
+              <span>問題に戻る</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 全問終了後の結果＆難易度選択ビュー -->
+    <section id="result-view" class="hidden fade-in">
+      <div class="bg-white rounded-2xl shadow-md border border-slate-200 p-6 sm:p-8 text-center">
+        <div class="w-16 h-16 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-3xl mx-auto mb-4">
+          <i class="fa-solid fa-award"></i>
+        </div>
+        <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mb-1">全40問 演習完了！</h2>
+        <p class="text-sm text-slate-500 mb-6">お疲れ様でした。今回の演習結果は以下の通りです。</p>
+
+        <!-- スコアサマリー -->
+        <div class="grid grid-cols-3 gap-3 max-w-md mx-auto mb-6">
+          <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3">
+            <div class="text-xs text-emerald-700 font-semibold">正解数</div>
+            <div id="score-correct" class="text-2xl font-bold text-emerald-800 mt-0.5">0</div>
+          </div>
+          <div class="bg-rose-50 border border-rose-200 rounded-xl p-3">
+            <div class="text-xs text-rose-700 font-semibold">間違い数</div>
+            <div id="score-wrong" class="text-2xl font-bold text-rose-800 mt-0.5">0</div>
+          </div>
+          <div class="bg-amber-50 border border-amber-200 rounded-xl p-3">
+            <div class="text-xs text-amber-700 font-semibold">うち見直し</div>
+            <div id="score-reviewed" class="text-2xl font-bold text-amber-800 mt-0.5">0</div>
+          </div>
+        </div>
+
+        <!-- 難易度選択プロンプト -->
+        <div class="border-t border-slate-200 pt-6 mt-6 text-left">
+          <h3 class="text-base sm:text-lg font-bold text-slate-900 text-center mb-2">
+            次に出題する問題の難易度を選択してください
+          </h3>
+          <p class="text-xs text-slate-500 text-center mb-5">
+            選択した難易度に合わせて、第1回〜第8回の全40問を再構成してスタートします。
+          </p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+            <!-- 基礎的問題 -->
+            <button type="button" data-difficulty="basic" class="difficulty-btn group p-4 rounded-2xl border-2 border-emerald-200 bg-emerald-50/40 hover:bg-emerald-50 hover:border-emerald-500 text-left transition flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">基礎固め</span>
+                  <i class="fa-solid fa-seedling text-emerald-600 text-lg"></i>
+                </div>
+                <div class="font-bold text-slate-900 text-base mb-1">基礎的問題</div>
+                <p class="text-xs text-slate-600 leading-relaxed">
+                  用語の定義やアルゴリズムの基本的な役割など、確実に押さえるべき入門レベルの問題を出題します。
+                </p>
+              </div>
+              <div class="mt-3 text-xs font-bold text-emerald-700 group-hover:translate-x-1 transition-transform">
+                この難易度で開始 →
+              </div>
+            </button>
+
+            <!-- 同等の難易度の問題 -->
+            <button type="button" data-difficulty="standard" class="difficulty-btn group p-4 rounded-2xl border-2 border-indigo-200 bg-indigo-50/40 hover:bg-indigo-50 hover:border-indigo-500 text-left transition flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800">標準・体系</span>
+                  <i class="fa-solid fa-layer-group text-indigo-600 text-lg"></i>
+                </div>
+                <div class="font-bold text-slate-900 text-base mb-1">同等の難易度の問題</div>
+                <p class="text-xs text-slate-600 leading-relaxed">
+                  講義全体の理解度を確認する標準レベルの問題を、別の切り口や数値例も含めて出題します。
+                </p>
+              </div>
+              <div class="mt-3 text-xs font-bold text-indigo-700 group-hover:translate-x-1 transition-transform">
+                この難易度で開始 →
+              </div>
+            </button>
+
+            <!-- 発展的問題 -->
+            <button type="button" data-difficulty="advanced" class="difficulty-btn group p-4 rounded-2xl border-2 border-purple-200 bg-purple-50/40 hover:bg-purple-50 hover:border-purple-500 text-left transition flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-purple-100 text-purple-800">応用・実践</span>
+                  <i class="fa-solid fa-rocket text-purple-600 text-lg"></i>
+                </div>
+                <div class="font-bold text-slate-900 text-base mb-1">発展的問題</div>
+                <p class="text-xs text-slate-600 leading-relaxed">
+                  数式の解釈、手法の使い分け、実務上の落とし穴など、より深い思考力を問う発展問題を出題します。
+                </p>
+              </div>
+              <div class="mt-3 text-xs font-bold text-purple-700 group-hover:translate-x-1 transition-transform">
+                この難易度で開始 →
+              </div>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- フッター -->
+  <footer class="bg-white border-t border-slate-200 py-3 px-4 text-center text-xs text-slate-500">
+    機械学習概論（第1回〜第8回）体系的模擬問題集
+  </footer>
+
+  <!-- カスタム確認モーダル（confirm()の代替） -->
+  <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-200 fade-in">
+      <div class="flex items-center gap-3 text-rose-600 mb-3">
+        <div class="w-10 h-10 rounded-full bg-rose-100 flex items-center justify-center flex-shrink-0">
+          <i class="fa-solid fa-triangle-exclamation text-lg"></i>
+        </div>
+        <h3 class="text-base font-bold text-slate-900">回答履歴をリセットしますか？</h3>
+      </div>
+      <p class="text-sm text-slate-600 leading-relaxed mb-5">
+        現在保存されている回答状況・見直し履歴・進捗がすべて消去され、第1問から新しくスタートします。
+      </p>
+      <div class="grid grid-cols-2 gap-3">
+        <button id="btn-cancel-reset" type="button" class="py-2.5 px-4 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-50 transition">
+          キャンセル
+        </button>
+        <button id="btn-confirm-reset" type="button" class="py-2.5 px-4 rounded-xl bg-rose-600 text-white font-bold text-sm hover:bg-rose-700 transition">
+          リセットする
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. 問題データ定義（第1回〜第8回 × 各5問 = 全40問）
+    // =========================================================================
+    const standardQuestions = [
+      // --- 第1回：機械学習の基本概念・全体像 ---
+      {
+        session: "第1回：オリエンテーション・機械学習の基礎",
+        question: "従来のエキスパートシステムと比較した際、機械学習が持つ主な特徴として最も適切なものはどれですか。",
+        options: [
+          "蓄積されたデータから分類境界やパターンを自動的に学び、新しいデータにも柔軟に適応できる。",
+          "専門家の知識をすべて人間がIF/THENルールとして手作業で記述し、ルール追加も手動で行う。",
+          "常に大規模なGPUクラスタと数億件以上の画像データを用意しなければ一切動作しない。",
+          "過去データの平均値や分散の仮説検定のみを目的とし、未知データの予測には使われない。"
+        ],
+        answer: 0,
+        point: "エキスパートシステム（ルールベース）と機械学習（データ駆動型）の決定的な違いを押さえる問題です。",
+        explanation: "エキスパートシステムは専門家の知識をIF/THENルールとして人間が記述するため、ルールが増えると保守が困難になります。一方、機械学習はデータからルールや分類境界を自律的に学習するため、新データへの更新や未知問題への適用が容易です。"
+      },
+      {
+        session: "第1回：オリエンテーション・機械学習の基礎",
+        question: "教師あり学習の2つのタスクである「分類」と「回帰」の違いに関する説明として、最も適切なものはどれですか。",
+        options: [
+          "分類は「スパムか否か」などの離散的なラベルを予測し、回帰は「売上金額」などの連続的な数値を予測する。",
+          "分類は正解ラベルのないデータを自動でグループ化し、回帰は正解ラベルのあるデータを予測する。",
+          "分類は線形モデルのみを用いるタスクであり、回帰は決定木やSVMのみを用いるタスクである。",
+          "分類は過去データの異常検知専用であり、回帰は未来のカテゴリ予測専用である。"
+        ],
+        answer: 0,
+        point: "教師あり学習では、目的変数が「カテゴリ（ラベル）」か「連続数値」かで分類と回帰に分かれます。",
+        explanation: "教師あり学習は正解（目的変数）付きのデータから学習します。目的変数が離散的なラベル（文系/理系、スパム判定など）であるタスクを「分類」、連続的な数値（アイスの売上、住宅価格など）であるタスクを「回帰」と呼びます。"
+      },
+      {
+        session: "第1回：オリエンテーション・機械学習の基礎",
+        question: "機械学習モデルの業務利用における「MLOps」の説明として、最も適切なものはどれですか。",
+        options: [
+          "モデルをデプロイした後に、環境や傾向の変化に合わせて継続的に運用・再訓練・改善を行う取り組み。",
+          "生のCSVデータから欠損値や外れ値を削除して学習用テーブルを作成する前処理工程のみのこと。",
+          "訓練データの残差平方和を最小化するために偏微分方程式を解く数学的最適化手法のこと。",
+          "対象業務の専門知識を持つビジネス側の担当者（ドメインエキスパート）を指す役職名。"
+        ],
+        answer: 0,
+        point: "モデルは作って終わりではなく、デプロイ後の継続的な運用と再学習のサイクルが不可欠です。",
+        explanation: "MLOps（Machine Learning Operations）は、作成したモデルを実際の業務に組み込み（デプロイ）、時間経過によるデータ傾向の変化に対応しながら継続的に運用・監視・再訓練して改善し続けるプロセスを指します。"
+      },
+      {
+        session: "第1回：オリエンテーション・機械学習の基礎",
+        question: "機械学習における格言「Garbage in, garbage out」が表す意味として、最も適切なものはどれですか。",
+        options: [
+          "どれほど優れたアルゴリズムを使っても、入力データの品質が悪ければ精度の低いモデルしか作れない。",
+          "不要な特徴量をすべてゴミ箱へ削除すれば、どのようなアルゴリズムでも必ず汎化性能が向上する。",
+          "訓練データの件数が多すぎると計算時間が長くなるため、データは少ないほど良いモデルになる。",
+          "ディープラーニングを使えばデータの欠損や誤りをすべて自動修正できるため前処理は不要である。"
+        ],
+        answer: 0,
+        point: "機械学習において最も重要な要素は「データ（品質・量・多様性）」であるという大原則です。",
+        explanation: "「Garbage in, garbage out（ゴミを入れればゴミが出てくる）」とは、センサー異常や採点誤りなど品質に問題があるデータを学習に使うと、いかに高度なアルゴリズムを用いても誤った推論をする低品質なモデルしかできないことを意味します。"
+      },
+      {
+        session: "第1回：オリエンテーション・機械学習の基礎",
+        question: "ディープラーニング以前の機械学習アルゴリズムを学ぶべき理由として、講義で挙げられていないものはどれですか。",
+        options: [
+          "画像・音声・自然言語などの非構造化データにおいて、常にディープラーニングより圧倒的に高精度だから。",
+          "少ないデータ量や限られた計算リソース（CPU/メモリ）でも高速にモデルを構築できる場合があるから。",
+          "決定木のように「なぜその予測結果になったのか」という判断根拠を業務担当者へ説明しやすいから。",
+          "基礎的な考え方を理解することで、最新技術への応用力や実務での問題解決スキルが身につくから。"
+        ],
+        answer: 0,
+        point: "ディープラーニングと従来型機械学習の得意領域・強みの違いを整理しましょう。",
+        explanation: "講義では①少ないデータ・計算リソースで構築可能（表形式データで強い）、②解釈可能性（なぜ？の説明しやすさ）が高い、③基礎理解が応用力につながる、の3点が挙げられています。画像・音声・言語などの非構造化データはディープラーニングが特に力を発揮する領域です。"
+      },
+
+      // --- 第2回：データ処理ライブラリ（Pandas・NumPy・可視化） ---
+      {
+        session: "第2回：データ処理と可視化ライブラリ",
+        question: "Pandasの `DataFrame` と `Series` の違いに関する説明として、最も適切なものはどれですか。",
+        options: [
+          "`DataFrame` は行と列を持つ二次元の表形式データであり、`Series` は列名を持たない一次元のデータである。",
+          "`DataFrame` は数値データのみを格納でき、`Series` は文字列や欠損値のみを格納できる。",
+          "`DataFrame` は行列計算専用の高速配列であり、`Series` はグラフ描画専用のオブジェクトである。",
+          "`DataFrame` はインデックスを持たず、`Series` のみが0から始まる行インデックスを持つ。"
+        ],
+        answer: 0,
+        point: "DataFrameから1列を取り出すと一次元のSeriesになり、DataFrameは複数のSeriesから構成されます。",
+        explanation: "PandasのDataFrameは `index`（行）、`columns`（列）、`values`（値）を持つ二次元の表形式構造です。一方、Seriesは1列分を取り出した一次元構造のため、`index` と `values` は持ちますが `columns` は持ちません。"
+      },
+      {
+        session: "第2回：データ処理と可視化ライブラリ",
+        question: "Pandasでデータを選択する際の `df.loc` と `df.iloc` の使い分けとして、最も適切なものはどれですか。",
+        options: [
+          "`loc` は行インデックスラベルや列名で指定し、`iloc` は0から始まる整数位置（番号）で指定する。",
+          "`loc` は欠損値を含む行だけを抽出し、`iloc` は外れ値を含む列だけを削除するメソッドである。",
+          "`loc` は列の選択専用であり、`iloc` は行の並べ替え（ソート）専用のメソッドである。",
+          "`loc` はNumPy配列を返し、`iloc` は常にCSVファイルとして直接ディスクに出力する。"
+        ],
+        answer: 0,
+        point: "loc（location：ラベル指定）と iloc（integer location：整数位置指定）の区別は前処理の基本です。",
+        explanation: "`df.loc[行ラベル, 列名]` はラベル名を使って指定し、`df.iloc[行番号, 列番号]` は整数位置を使って指定します。共有コードや複雑な条件抽出では、誤解を防ぐためこれらを明示的に使うことが推奨されます。"
+      },
+      {
+        session: "第2回：データ処理と可視化ライブラリ",
+        question: "Pandasで加工したDataFrameを `to_csv()` で出力する際、通常 `index=False` を指定する理由は何ですか。",
+        options: [
+          "DataFrameに自動付与された行番号が、不要な列としてCSVファイルに書き出されるのを防ぐため。",
+          "Shift_JIS（cp932）などの日本語文字コードによる文字化けエラーを自動的に回避するため。",
+          "DataFrame内の欠損値（NaN）を自動的に0へ置換してからファイルに保存するため。",
+          "ファイルサイズを圧縮してNumPyのバイナリ形式（.npy）として高速に保存するため。"
+        ],
+        answer: 0,
+        point: "デフォルトの `index=True` のまま保存すると、次回読み込み時に余計な `Unnamed: 0` 列が増える原因になります。",
+        explanation: "`to_csv()` の初期設定では行インデックスも1列目として出力されます。特別な意味を持つインデックスでない限り、不要な列が増えるのを防ぐため `index=False` を指定するのが一般的です。"
+      },
+      {
+        session: "第2回：データ処理と可視化ライブラリ",
+        question: "NumPyの `reshape()` を用いて配列の形状を変更した際の注意点として、最も適切なものはどれですか。",
+        options: [
+          "変形後の配列と元の配列が内部データを共有している場合があり、片方を書き換えると他方にも影響する。",
+          "`reshape()` を実行すると元の配列の要素のデータ型がすべて文字列（str）に強制変換される。",
+          "一次元配列を二次元配列に変形することはできるが、二次元配列を一次元に戻すことはできない。",
+          "総要素数が一致していなくても、足りない要素を自動的に0で埋めて任意の形状へ変換できる。"
+        ],
+        answer: 0,
+        point: "NumPyの `reshape()` や `ravel()` はメモリ効率のため元の配列のビュー（参照）を返すことがあります。",
+        explanation: "NumPyの `reshape()` は総要素数が同じである必要があり、返される配列は元の配列とメモリ上のデータを共有することがあります。そのため、元配列の値を変更すると変形後の配列の値も変わってしまう点に注意が必要です。"
+      },
+      {
+        session: "第2回：データ処理と可視化ライブラリ",
+        question: "NumPyにおいて形状 `(2, 3)` の二次元配列と形状 `(3,)` の一次元配列をそのまま足し算できる仕組みを何と呼びますか。",
+        options: [
+          "ブロードキャスト（Broadcasting）",
+          "ワンホットエンコーディング（One-Hot Encoding）",
+          "ロバストスケーリング（Robust Scaling）",
+          "ハイパーパラメーターチューニング"
+        ],
+        answer: 0,
+        point: "配列同士の形状が異なる場合でも、一定の条件を満たせば小さい配列を自動拡張して演算する機能です。",
+        explanation: "NumPyでは、配列の次元や長さが異なっていても一定のルール（末尾の次元が一致している等）を満たす場合、小さい側の配列を自動的に拡張して要素ごとの演算を行う「ブロードキャスト」機能が働きます。"
+      },
+
+      // --- 第3回：線形回帰モデル・正規化・回帰の評価指標 ---
+      {
+        session: "第3回：線形回帰モデル",
+        question: "単回帰モデル $\\hat{y}_i = w_0 + w_1 x_i$ における「訓練」と「推論」の説明として、最も適切なものはどれですか。",
+        options: [
+          "訓練はデータに最も合う切片 $w_0$ と傾き $w_1$ を求めることであり、推論は求まった式に未知の $x_i$ を代入すること。",
+          "訓練は未知の $x_i$ を代入して予測値 $\\hat{y}_i$ を出すことであり、推論は特徴量の欠損値を補完すること。",
+          "訓練は特徴量と目的変数の散布図を描画することであり、推論は相関係数を計算すること。",
+          "訓練は評価データの決定係数を1に調整することであり、推論は訓練データをランダムに分割すること。"
+        ],
+        answer: 0,
+        point: "モデルのパラメータ（重み・切片）を決定する段階が「訓練」、学習済みモデルに新しい値を入力して予測を得る段階が「推論」です。",
+        explanation: "単回帰モデルでは、訓練データにフィットする直線のパラメータ（傾き $w_1$ と切片 $w_0$）を最小二乗法などで求めることが「訓練（学習）」にあたり、得られた数式に未知データの $x_i$ を代入して予測値 $\\hat{y}_i$ を算出することが「推論」にあたります。"
+      },
+      {
+        session: "第3回：線形回帰モデル",
+        question: "最小二乗法において、モデルの予測の悪さを測る損失関数として最小化の対象となるものはどれですか。",
+        options: [
+          "各データの実測値と予測値の差（残差）を二乗して合計した「残差平方和」",
+          "各データの予測確率の対数を足し合わせてマイナスを掛けた「負の対数尤度」",
+          "正分類されたデータ数と誤分類されたデータ数の比率を表す「混同行列の対角和」",
+          "特徴量同士の相関係数をすべて二乗して足し合わせた「多重共線性スコア」"
+        ],
+        answer: 0,
+        point: "誤差をそのまま足すとプラスとマイナスで打ち消し合うため、二乗して合計した残差平方和を最小化します。",
+        explanation: "最小二乗法では、実測値 $y_i$ と予測値 $\\hat{y}_i$ の差（残差）を二乗して全データ分足し合わせた「残差平方和」を損失関数とします。この関数はパラメータに関して下に凸の二次関数となるため、偏微分が0になる点を解くことで最適解が求まります。"
+      },
+      {
+        session: "第3回：線形回帰モデル",
+        question: "重回帰モデルにおいて、特徴量ごとのスケールを揃える「データの正規化」を行う主な理由は何ですか。",
+        options: [
+          "単位や数値の大きさが異なる特徴量同士でも、回帰係数の大きさから目的変数への影響度を比較できるようにするため。",
+          "目的変数が0と1の二値データであっても、そのまま最小二乗法で確率として出力できるようにするため。",
+          "訓練データの件数を自動的に2倍に増やし、K分割交差検証の計算時間を短縮するため。",
+          "非線形な曲線関係を持つデータを、特徴量を追加することなく直線モデルだけで完全に表現するため。"
+        ],
+        answer: 0,
+        point: "スケールが揃っていないと、単位が小さい（数値が大きい）特徴量の係数が極端に小さくなり、係数の大小で重要度を比較できません。",
+        explanation: "例えば「収入（1〜10のスケール）」と「築年数（1〜50のスケール）」のように単位や範囲が異なると、回帰係数の大小がそのまま影響力の強さを表さなくなります。正規化でスケールを揃えることで、係数の解釈が可能になります。"
+      },
+      {
+        session: "第3回：線形回帰モデル",
+        question: "データに極端な外れ値が含まれている場合、最も影響を受けにくく頑健なスケーリング手法はどれですか。",
+        options: [
+          "ロバストスケーリング（中央値と四分位範囲を用いる手法）",
+          "Min-Max法（最小値と最大値を用いて0〜1に変換する手法）",
+          "ワンホットエンコーディング（カテゴリごとに0/1の列を作る手法）",
+          "ソフトマックス変換（指数関数を用いて合計が1になるよう変換する手法）"
+        ],
+        answer: 0,
+        point: "Min-Max法は最大値・最小値を使うため外れ値に大きく引っ張られますが、ロバストスケーリングは中央値と四分位範囲を使うため外れ値に強いです。",
+        explanation: "ロバストスケーリングは $(X - \\text{median}) / (Q_3 - Q_1)$ で計算されます。平均・標準偏差や最大・最小値ではなく、極端な値の影響を受けにくい中央値（第2四分位数）と四分位範囲（第3四分位数−第1四分位数）を用いるため、外れ値に対して頑健です。"
+      },
+      {
+        session: "第3回：線形回帰モデル",
+        question: "回帰モデルの評価指標である決定係数 $R^2$ の解釈として、最も適切なものはどれですか。",
+        options: [
+          "データのスケールに依存せず、最大値は1であり、値が大きいほどモデルの当てはまりが良い。",
+          "最小値は0で上限はなく、値が小さいほど実測値と予測値の誤差が少ないことを表す。",
+          "目的変数の単位を「1,000ドル」から「1ドル」に変えると、決定係数の値も1,000倍になる。",
+          "値が0のときは、実測値と予測値がすべてのデータ点で完全に一致していることを意味する。"
+        ],
+        answer: 0,
+        point: "RMSEやMAEはデータのスケールに依存しますが、決定係数 $R^2$ は「平均値で予測した場合」を基準に正規化されているためスケールに依存しません。",
+        explanation: "決定係数 $R^2 = 1 - \\frac{\\sum (y_i - \\hat{y}_i)^2}{\\sum (y_i - \\bar{y})^2}$ は、最大値1（完全一致）をとり、0のときは「目的変数の平均値 $\\bar{y}$ で予測するのと同レベル」、マイナスのときは「平均値予測より悪い」ことを意味します。"
+      },
+
+      // --- 第4回：過学習・正則化・交差検証 ---
+      {
+        session: "第4回：過学習と正則化",
+        question: "過学習（オーバーフィッティング）が発生しているモデルの状態として、最も適切なものはどれですか。",
+        options: [
+          "訓練データに対する誤差は非常に小さいが、未知の評価・テストデータに対する誤差が大きい状態。",
+          "訓練データに対する誤差も評価データに対する誤差も、ともに極めて大きく適合できていない状態。",
+          "回帰係数がすべて0に縮小されており、どの特徴量を入力しても常に同じ定数を出力する状態。",
+          "訓練データとテストデータの確率分布が完全に一致しており、汎化性能が最大化されている状態。"
+        ],
+        answer: 0,
+        point: "過学習は「訓練データに過剰適合した結果、未知データへの汎化性能が低下した状態」です。",
+        explanation: "9次多項式モデルを10件の訓練データに当てはめた例のように、訓練データのノイズや細かな変動まで完璧に記憶してしまう（訓練MSE≒0）と、未知の評価データでは大きく外れてしまい（評価MSEが急増）、汎化性能が低くなります。"
+      },
+      {
+        session: "第4回：過学習と正則化",
+        question: "モデルの複雑さと「バイアス」「バリアンス」のトレードオフに関する説明として、最も適切なものはどれですか。",
+        options: [
+          "モデルを複雑にするとバイアスは下がりやすいが、訓練データの変化に敏感になりバリアンスは上がりやすい。",
+          "モデルを複雑にするとバイアスとバリアンスの両方が常に0に近づき、ランダムノイズも消滅する。",
+          "モデルを単純にするとバリアンスは大きく増加し、バイアスは常に0になる。",
+          "バイアスは訓練データの件数が増えるほど増大し、バリアンスは特徴量が増えるほど必ず減少する。"
+        ],
+        answer: 0,
+        point: "汎化誤差＝バイアス＋バリアンス＋ノイズ。単純すぎるモデルは高バイアス、複雑すぎるモデルは高バリアンスになります。",
+        explanation: "単回帰のような単純なモデルは「直線である」という強い仮定による誤差（バイアス）が大きくなりやすく、高次多項式のような複雑なモデルは訓練データのわずかな違いで予測が大きくばらつく誤差（バリアンス）が大きくなります。両者のバランスが重要です。"
+      },
+      {
+        session: "第4回：過学習と正則化",
+        question: "L1正則化（Lasso回帰）がL2正則化（Ridge回帰）と異なる特徴として、最も適切なものはどれですか。",
+        options: [
+          "損失削減への寄与が低い特徴量の回帰係数を完全に0にしやすく、実質的な特徴量選択ができる。",
+          "すべての特徴量の回帰係数を均等に縮小するため、どの係数も厳密に0になることはない。",
+          "正則化項として各回帰係数の二乗和（ユークリッド距離の二乗）を損失関数に加える。",
+          "ハイパーパラメータ $\\lambda$ を大きくするほど正則化の制約が弱まり、通常の最小二乗法に近づく。"
+        ],
+        answer: 0,
+        point: "L1正則化は制約領域が「ひし形」になり、等高線とひし形の頂点（いずれかの係数が0の点）で接しやすいためスパースになります。",
+        explanation: "L1正則化（Lasso回帰）は係数の絶対値和を罰則に用います。制約範囲がひし形になるため最適解が軸上の頂点に位置しやすく、重要度の低い特徴量の係数が0になりやすい（スパース正則化）という特徴があります。"
+      },
+      {
+        session: "第4回：過学習と正則化",
+        question: "L1正則化とL2正則化の両方の正則化項を組み合わせて損失関数に導入する手法を何と呼びますか。",
+        options: [
+          "Elastic Net",
+          "カーネルトリック",
+          "One-vs-Rest（OvR）",
+          "最尤推定法"
+        ],
+        answer: 0,
+        point: "L1の特徴量削減効果と、L2の安定的な係数縮小の「良いとこ取り」をする折衷手法です。",
+        explanation: "Elastic Netは、元の損失関数にL2正則化項（係数の二乗和）とL1正則化項（係数の絶対値和）の両方を加える手法で、必要な特徴量まで過度に削除してしまうL1のリスクと、不要な特徴量が残るL2の弱点を補います。"
+      },
+      {
+        session: "第4回：過学習と正則化",
+        question: "ハイパーパラメータ選択における「ホールドアウト法」と「K分割交差検証」の使い分けとして、最も適切なものはどれですか。",
+        options: [
+          "データ量が十分にある場合や計算時間を抑えたい場合はホールドアウト法、データが少ない場合はK分割交差検証が適している。",
+          "データ量が少ない場合は分割の偏りを防ぐためホールドアウト法を使い、データが多い場合は必ずK分割交差検証を使う。",
+          "ホールドアウト法ではテストデータでハイパーパラメータを調整し、K分割交差検証ではテストデータを使わない。",
+          "K分割交差検証は1回しかモデルを訓練しないため、常にホールドアウト法よりも計算時間が短い。"
+        ],
+        answer: 0,
+        point: "K分割交差検証はK回学習・評価を繰り返すため計算コストは増えますが、少量データでも分割の偏りを抑えて安定した評価ができます。",
+        explanation: "データが少ない状態でホールドアウト法を使うと、偶然の分割の偏りによって不安定なモデルになりがちです。そのため、基本的にはK分割交差検証を用い、データ量が十分多い場合や計算時間に厳しい制約がある場合にホールドアウト法を選びます。"
+      },
+
+      // --- 第5回：ロジスティック回帰・シグモイド関数・勾配降下法 ---
+      {
+        session: "第5回：ロジスティック回帰",
+        question: "二値分類タスク（ラベル0または1）において、線形回帰ではなくロジスティック回帰を用いる主な理由は何ですか。",
+        options: [
+          "線形回帰では予測値が0未満や1超になることがあり、分類の確率として適切に扱えないため。",
+          "ロジスティック回帰は最小二乗法を用いて残差平方和を0にする直線を直接引けるため。",
+          "線形回帰は特徴量が1つの場合にしか使えず、複数の特徴量を扱うことができないため。",
+          "ロジスティック回帰は教師なし学習であり、正解ラベルがなくても自動で分類できるため。"
+        ],
+        answer: 0,
+        point: "分類問題では出力を「0から1の間の確率」として解釈したいため、直線ではなくS字型の曲線で0〜1に収める必要があります。",
+        explanation: "二値分類に線形回帰をそのまま適用すると、入力値によっては予測値が負になったり1を超えたりします。ロジスティック回帰はシグモイド関数を用いることで予測値を0〜1の範囲の確率に収め、閾値（通常0.5）でクラスを判定できます。"
+      },
+      {
+        session: "第5回：ロジスティック回帰",
+        question: "シグモイド関数 $\\sigma(z) = \\frac{1}{1 + e^{-z}}$ の性質に関する説明として、最も適切なものはどれですか。",
+        options: [
+          "$z = 0$ のとき出力は $0.5$ となり、任意の入力 $z$ を $0$ より大きく $1$ 未満の値に変換する。",
+          "$z$ が大きくなるほど出力は負の無限大に近づき、$z$ が小さくなるほど正の無限大に近づく。",
+          "入力 $z$ としてセンサー値を直接渡すだけで、特徴量と正解ラベルの関係を自動的に学習する。",
+          "出力の総和が常にクラス数 $K$ と等しくなるように正規化する多クラス専用の関数である。"
+        ],
+        answer: 0,
+        point: "シグモイド関数自体は「0〜1へ変換する数式」であり、学習は手前の線形変換 $z = w_1 x_1 + w_0$ の重み調整によって行われます。",
+        explanation: "シグモイド関数は $z=0$ で $1/(1+1)=0.5$ をとり、$z$ が大きくなると1に近づき、小さくなると0に近づきますが、厳密に0や1にはなりません。特徴量とラベルの関係は線形変換の重み $w$ によって学習されます。"
+      },
+      {
+        session: "第5回：ロジスティック回帰",
+        question: "ロジスティック回帰の学習で用いられる「最尤推定法」と「負の対数尤度」の説明として、最も適切なものはどれですか。",
+        options: [
+          "積の形である尤度に対数を取って和に変換し、さらに符号を反転させた負の対数尤度を損失関数として最小化する。",
+          "各データの予測確率と正解ラベルの差の二乗和を尤度と定義し、その値が最大になるパラメータを選ぶ。",
+          "尤度は値が小さいほど訓練データへの当てはまりが良いため、対数を取って最大化問題に変換する。",
+          "対数を取ると計算結果の大小関係が逆転するため、元の尤度と最適なパラメータは一致しなくなる。"
+        ],
+        answer: 0,
+        point: "掛け算（尤度最大化）→対数を取って足し算（対数尤度最大化）→マイナスを掛けて損失化（負の対数尤度最小化）の流れを押さえましょう。",
+        explanation: "全データの尤度は各データの確率の掛け算になるため計算しづらく、対数を取ることで大小関係を保ったまま足し算（対数尤度）に変換します。さらに他のモデルと同様に「最小化問題」として扱うため、マイナスを掛けた負の対数尤度を損失関数とします。"
+      },
+      {
+        session: "第5回：ロジスティック回帰",
+        question: "勾配降下法におけるハイパーパラメータ「学習率 $\\eta$」が極端に大きすぎる場合に起こりやすい現象はどれですか。",
+        options: [
+          "パラメータの更新幅が大きすぎて最適解を飛び越え、損失が発散したり振動して収束しなくなったりする。",
+          "パラメータの更新幅が0に近づき、1回の更新で進む距離が短すぎて計算時間が極端に長くなる。",
+          "損失関数の谷底に到達した瞬間に学習率が自動的に0になり、すべての重みが初期化される。",
+          "正則化項の罰則が無限大になり、特徴量の重みがすべて0に固定されてしまう。"
+        ],
+        answer: 0,
+        point: "学習率 $\\eta$ は小さすぎると収束が遅く局所解に陥りやすくなり、大きすぎると谷底を飛び越えて発散・振動します。",
+        explanation: "勾配降下法では $w \\leftarrow w - \\eta \\cdot \\text{grad}$ によりパラメータを更新します。学習率 $\\eta$ が大きすぎると1回の移動量が過大になり、最適解を通り越して反対側の斜面に飛び、損失が増大・発散するリスクがあります。"
+      },
+      {
+        session: "第5回：ロジスティック回帰",
+        question: "ロジスティック回帰の内部で計算される線形変換の出力 $z = w_1 x_1 + w_0$ が表しているものは何ですか。",
+        options: [
+          "ログオッズ（ロジット：ラベル1がラベル0より何倍起こりやすいかを表すオッズの対数）",
+          "訓練データ全体に対する正解率（Accuracy）と再現率（Recall）の調和平均",
+          "分類境界から最も近いサポートベクターまでのユークリッド距離（マージン幅）",
+          "予測分布と実際の確率分布の乖離度を表すKLダイバージェンスの値"
+        ],
+        answer: 0,
+        point: "シグモイド関数の逆関数がロジット関数 $\\log(p/(1-p)) = z$ です。",
+        explanation: "確率 $p$ に対するオッズ $p/(1-p)$ の対数をとったもの（ログオッズ／ロジット）が、線形変換の出力 $z$ と一致します。つまりロジスティック回帰は、特徴量からログオッズを線形に予測し、シグモイド関数で確率へ戻すモデルです。"
+      },
+
+      // --- 第6回：分類モデルの評価指標 ---
+      {
+        session: "第6回：分類モデルの評価",
+        question: "混同行列における「FP（False Positive：偽陽性）」が表す状態として、正しいものはどれですか。",
+        options: [
+          "実際のラベルは陰性（0）であるにもかかわらず、モデルが誤って陽性（1）と予測したケース。",
+          "実際のラベルは陽性（1）であり、モデルも正しく陽性（1）と予測して正解したケース。",
+          "実際のラベルは陽性（1）であるにもかかわらず、モデルが誤って陰性（0）と予測したケース。",
+          "実際のラベルは陰性（0）であり、モデルも正しく陰性（0）と予測して正解したケース。"
+        ],
+        answer: 0,
+        point: "最初の文字（T/F）で予測の正誤、2文字目（P/N）で「モデルの予測結果」を読み取ります。",
+        explanation: "FP（False Positive）は、最初のFが「予測が不正解（False）」、後ろのPが「予測結果が陽性（Positive）」であることを示します。したがって「陽性と予測したが外れた＝実際は陰性だった」ケースを指します。"
+      },
+      {
+        session: "第6回：分類モデルの評価",
+        question: "がん検診や人命に関わる装置の故障検知など、「陽性の見逃し（FN）」を最小限に抑えたい場合に重視すべき指標はどれですか。",
+        options: [
+          "Recall（再現率：$TP / (TP + FN)$）",
+          "Precision（適合率：$TP / (TP + FP)$）",
+          "FPR（偽陽性率：$FP / (FP + TN)$）",
+          "決定係数（$R^2$）"
+        ],
+        answer: 0,
+        point: "「実際の陽性のうちどれだけ検出できたか」がRecall、「陽性と予測したうちどれだけ当たっていたか」がPrecisionです。",
+        explanation: "Recallは実際の陽性全体 $(TP + FN)$ のうち正しく陽性と予測できた $TP$ の割合です。見逃し（FN）を減らすことが最優先される医療診断や重大事故の予兆検知ではRecallが重視されます。"
+      },
+      {
+        session: "第6回：分類モデルの評価",
+        question: "二値分類において、陽性と判定する確率の閾値をデフォルトの $0.5$ から $0.1$ に下げたとき、一般的に起こる変化はどれですか。",
+        options: [
+          "陽性と判定されるデータが増えるため、Recallは上がりやすくなり、Precisionは下がりやすくなる。",
+          "陽性と判定されるデータが減るため、Precisionは上がりやすくなり、Recallは下がりやすくなる。",
+          "RecallとPrecisionの両方が同時に必ず1.0になり、FP（偽陽性）は0件になる。",
+          "モデルの確率予測そのものが再学習されるため、ROC曲線の形が大きく変化する。"
+        ],
+        answer: 0,
+        point: "閾値を下げると陽性予測の網が広がるため、陽性の取りこぼし（FN）は減りますが、陰性の誤検出（FP）が増えます。",
+        explanation: "閾値を0.5から0.1に下げると、確率が0.1以上のデータまで陽性と判定されるため、実際の陽性を網羅しやすくなりRecallは上昇します。一方で陰性データも陽性と誤判定（FP）されやすくなるため、Precisionは低下するトレードオフが生じます。"
+      },
+      {
+        session: "第6回：分類モデルの評価",
+        question: "RecallとPrecisionの両方をバランスよく考慮してモデルの性能を評価するために用いられる指標はどれですか。",
+        options: [
+          "F1スコア（RecallとPrecisionの調和平均）",
+          "MSE（平均二乗誤差）",
+          "L1ノルム（マンハッタン距離）",
+          "自己情報量（ビット数）"
+        ],
+        answer: 0,
+        point: "F1スコアは $\\frac{2 \\times \\text{Recall} \\times \\text{Precision}}{\\text{Recall} + \\text{Precision}}$ で定義されます。",
+        explanation: "RecallとPrecisionはトレードオフの関係にあるため、片方だけを高めても実用的なモデルになりません。両者の調和平均であるF1スコアを用いることで、全体のバランスを単一の数値で評価できます。"
+      },
+      {
+        session: "第6回：分類モデルの評価",
+        question: "陽性と陰性のデータ件数に極端な不均衡（例：陽性10件、陰性9,990件）がある場合、モデルの評価に適している指標はどれですか。",
+        options: [
+          "PR曲線およびPR-AUC（横軸にRecall、縦軸にPrecisionをとる指標）",
+          "ROC曲線およびROC-AUCのみ（分母に陰性総数をとるFPRを用いる指標）",
+          "Accuracy（全データのうち正解した割合のみを見る指標）",
+          "残差平方和（予測確率と実測ラベルの差の二乗和）"
+        ],
+        answer: 0,
+        point: "陰性が極端に多いとFPRの分母 $(FP + TN)$ が巨大になり、誤検出があってもROC-AUCが過大評価されやすくなります。",
+        explanation: "極端な不均衡データでは、陰性総数を分母とするFPRがほとんど増えず、ROC-AUCが高く見えすぎる問題があります。分母に陰性総数を含まないPrecisionとRecallを使うPR曲線・PR-AUCを用いることで、不均衡下でも適切に性能を評価できます。"
+      },
+
+      // --- 第7回：多クラス分類・情報理論 ---
+      {
+        session: "第7回：多クラス分類と情報理論",
+        question: "多クラス分類の汎用アプローチである「One-vs-Rest (OvR)」と「One-vs-One (OvO)」の比較として、最も適切なものはどれですか。",
+        options: [
+          "クラス数が多い場合やデータ数が均衡している場合はOvR、不均衡で少数クラスを重視する場合はOvOが適している。",
+          "OvRはクラスの全ペア分 $\\binom{K}{2}$ 個のモデルを作り、OvOはクラス数 $K$ 個のモデルを作る。",
+          "OvRは多数決によって最終クラスを決定し、OvOは最も高い陽性確率を出した1つのモデルで決定する。",
+          "OvRとOvOはどちらもロジスティック回帰専用であり、SVMや決定木には一切適用できない。"
+        ],
+        answer: 0,
+        point: "OvRは「1クラス vs その他全部」をクラス数分、OvOは「1クラス vs 別の1クラス」を全組み合わせ分構築します。",
+        explanation: "OvRは構築するモデル数がクラス数と同じで少ないため高速ですが、少数クラス対多数になりやすく性能が落ちることがあります。OvOはペアごとに学習するため少数クラスを重視できますが、クラス数が増えるとモデル数が急増します。"
+      },
+      {
+        session: "第7回：多クラス分類と情報理論",
+        question: "多項ロジスティック回帰において、特徴量の線形変換後の値 $z$ を各クラスの確率（合計1.0）に変換する関数はどれですか。",
+        options: [
+          "ソフトマックス関数（Softmax function）",
+          "ヒンジ関数（Hinge function）",
+          "ロジット関数（Logit function）",
+          "ステップ関数（Step function）"
+        ],
+        answer: 0,
+        point: "二値分類のシグモイド関数を3クラス以上の多クラス分類へ一般化したものがソフトマックス関数です。",
+        explanation: "ソフトマックス関数は各クラスの指数値 $e^{z_k}$ を全クラスの指数値の総和 $\\sum e^{z_j}$ で割ることで、全クラスの出力確率が0〜1の範囲に収まり、かつ合計が1.0になるように変換します。"
+      },
+      {
+        session: "第7回：多クラス分類と情報理論",
+        question: "多クラス分類の評価における「macro平均」と「micro平均」の特徴として、最も適切なものはどれですか。",
+        options: [
+          "macro平均はすべてのクラスを等しく扱うため、データ件数が少ない少数クラスの精度の影響を受けやすい。",
+          "macro平均はデータ点全体をまとめて集計するため、単一ラベル分類では常にAccuracyと一致する。",
+          "micro平均は各クラスの指標を単純平均するため、少数クラスの精度が悪化するとスコアが大きく下がる。",
+          "macro平均とmicro平均は、クラスごとのデータ件数が不均衡な場合でも常にまったく同じ値になる。"
+        ],
+        answer: 0,
+        point: "クラス単位で平等に平均するのがmacro平均、全データ点単位で平等に集計するのがmicro平均です。",
+        explanation: "macro平均はクラスごとにRecallやPrecisionを計算してからクラス数で割るため、データ数の少ないクラスも1クラスとして対等に扱われます。一方、micro平均は全データ点を合算して計算するため、多数クラスの影響が大きくなります。"
+      },
+      {
+        session: "第7回：多クラス分類と情報理論",
+        question: "情報理論における「自己情報量」および「エントロピー」の説明として、最も適切なものはどれですか。",
+        options: [
+          "発生確率が低い事象ほど自己情報量は大きく、各事象の確率が均等に近いほどエントロピーは大きくなる。",
+          "発生確率が高い事象ほど自己情報量は大きく、特定の事象に確率が集中するほどエントロピーは大きくなる。",
+          "自己情報量は確率に比例して増加し、エントロピーは常に負の値をとる指標である。",
+          "対数の底を2にした場合、確率 $1/4$ の事象の自己情報量は4ビットとなる。"
+        ],
+        answer: 0,
+        point: "自己情報量は $I = -\\log_2 P$（珍しさの尺度）、エントロピーはその期待値（予測の難しさ・不確実性の尺度）です。",
+        explanation: "めったに起きない事象（低確率）ほど知ったときの価値が大きいため自己情報量は大きくなります（確率 $1/4$ なら $-\\log_2(1/4)=2$ ビット）。また、すべての結果が等確率で予測が最も難しいとき、エントロピーは最大になります。"
+      },
+      {
+        session: "第7回：多クラス分類と情報理論",
+        question: "2つの確率分布 $P$ と $Q$ の乖離度を測る「KLダイバージェンス」の特性として、誤っているものはどれですか。",
+        options: [
+          "対称性を持つため、分布 $P$ と分布 $Q$ を入れ替えて計算しても必ず同じ値になる。",
+          "交差エントロピー $H(P, Q)$ から実際の分布のエントロピー $H(P)$ を引いた差として表される。",
+          "非負性を持ち、常に0以上の値をとり、2つの分布 $P$ と $Q$ が完全に一致するとき0になる。",
+          "予測分布 $Q$ を実際の分布 $P$ に近づけるための損失関数や、データ分布の差の定量化に使われる。"
+        ],
+        answer: 0,
+        point: "交差エントロピーとKLダイバージェンスは「非対称」であり、$KL(P \\parallel Q) \\neq KL(Q \\parallel P)$ である点が重要です。",
+        explanation: "KLダイバージェンスは $KL(P \\parallel Q) = \\sum p_k \\log(p_k / q_k)$ で定義され、非負性（0以上）を持ちますが、$P$ と $Q$ を入れ替えると重み付けと対数の中身が変わるため対称性は持ちません。"
+      },
+
+      // --- 第8回：サポートベクターマシン（SVM） ---
+      {
+        session: "第8回：サポートベクターマシン",
+        question: "サポートベクターマシン（SVM）における「マージン最大化」の基本的な考え方として、最も適切なものはどれですか。",
+        options: [
+          "分類境界に最も近いデータ点（サポートベクター）と分類境界との距離（幅）を最大化するように境界を引く。",
+          "訓練データ全体の対数尤度が最大になるように、境界から遠く離れたデータ点もすべて重視して境界を引く。",
+          "すべての訓練データ点から分類境界までの距離の二乗和が最大になるように境界を引く。",
+          "特徴量の次元数が $N$ 次元のとき、常に $N+1$ 次元の曲線でデータを囲むように境界を引く。"
+        ],
+        answer: 0,
+        point: "SVMは境界付近の「サポートベクター」との余白（マージン）を最大にすることで、未知データに対する高い汎化性能を目指します。",
+        explanation: "ロジスティック回帰がデータ全体の尤度を考慮するのに対し、SVMは分類境界に最も近いデータ点（サポートベクター）に注目し、境界との距離（マージン）を最大化します。なお、$N$ 次元特徴空間の線形境界は $N-1$ 次元の超平面になります。"
+      },
+      {
+        session: "第8回：サポートベクターマシン",
+        question: "ハードマージンSVMと比較した際、ソフトマージンSVMの特徴として最も適切なものはどれですか。",
+        options: [
+          "スラック変数を用いて一部の誤分類やマージン内のデータを許容することで、より広いマージンを確保する。",
+          "すべての訓練データを100%完全に正しく分類することを絶対条件とし、一切の誤分類を許さない。",
+          "外れ値が1つでも存在すると分類境界が極端に引きずられ、過学習（高バリアンス）になりやすい。",
+          "マージン幅を最小化することで、訓練データに対する残差平方和を0にする手法である。"
+        ],
+        answer: 0,
+        point: "完全分類を強制するハードマージンは外れ値に弱いため、現実の多くの問題では誤分類を許容するソフトマージンSVMが使われます。",
+        explanation: "ハードマージンSVMは外れ値があるとマージンが極端に狭くなり汎化性能が低下します。ソフトマージンSVMはスラック変数 $\\xi_i$ とヒンジ損失を導入して一定の誤分類を許容し、全体の分布に沿った広いマージンを獲得します。"
+      },
+      {
+        session: "第8回：サポートベクターマシン",
+        question: "ソフトマージンSVMのハイパーパラメータ $C$ の役割に関する説明として、最も適切なものはどれですか。",
+        options: [
+          "$C$ を大きくするほど誤分類へのペナルティが強まり、マージンが狭くなってハードマージンSVMに近づく。",
+          "$C$ を大きくするほど誤分類を広く許容するようになり、外れ値の影響をまったく受けなくなる。",
+          "$C$ を0に設定するとすべての訓練データが強制的にサポートベクターとして扱われる。",
+          "$C$ はRBFカーネル専用パラメータであり、線形SVMではマージン幅に影響を与えない。"
+        ],
+        answer: 0,
+        point: "目的関数 $\\frac{1}{2}\\|\\mathbf{w}\\|^2 + C \\sum \\xi_i$ において、$C$ は「マージンの広さ」と「誤分類ペナルティ」のバランスを調整します。",
+        explanation: "パラメータ $C$ が大きいと誤分類（スラック変数）の損失が大きくなるため、訓練データの誤分類を減らすことを優先しマージンが狭くなります（過学習リスク増）。逆に $C$ が小さいと広いマージンを優先し、外れ値に引きずられにくくなります。"
+      },
+      {
+        session: "第8回：サポートベクターマシン",
+        question: "SVMにおける「カーネルトリック」の仕組みと利点として、最も適切なものはどれですか。",
+        options: [
+          "データを実際に高次元空間へ写像することなく、高次元空間での内積を直接計算して計算コストを抑えられる。",
+          "高次元データを必ず1次元に圧縮してから直線で分離するため、非線形境界は一切作れなくなる。",
+          "訓練データのラベルをすべてランダムに入れ替えることで、交差検証を行わずに過学習を防げる。",
+          "すべてのカーネル関数において、ハイパーパラメータの調整なしで常に正解率100%を達成できる。"
+        ],
+        answer: 0,
+        point: "元の空間では線形分離できないデータでも、高次元空間での内積をカーネル関数で直接計算することで非線形分離が可能になります。",
+        explanation: "カーネルトリックでは、写像関数 $\\phi(x)$ で実際に高次元ベクトルを生成・内積計算する代わりに、$K(x_i, x_j)$（例：多項式カーネル $(x_i \\cdot x_j + 1)^d$ やRBFカーネル）を元の空間で計算するだけで同じ内積結果を得られるため、大幅に計算量を削減できます。"
+      },
+      {
+        session: "第8回：サポートベクターマシン",
+        question: "ガウシアンカーネル（RBFカーネル）において、ハイパーパラメータ $\\gamma$（ガンマ）を大きくしたときの挙動はどれですか。",
+        options: [
+          "決定境界の形状が複雑になり、訓練データに強く適合して過学習しやすくなる。",
+          "決定境界が直線に近づき、モデルが単純化して高バイアス・低バリアンスになる。",
+          "実質的な写像次元が1次元に制限され、多項式カーネルと完全に同じ境界になる。",
+          "すべてのデータの予測ラベルが常に陰性（-1）に固定される。"
+        ],
+        answer: 0,
+        point: "RBFカーネルでは $\\gamma$ が大きいほど個々のデータ点の周囲に複雑な境界を作り、小さいほど滑らかな境界になります。",
+        explanation: "RBFカーネル $K(x_i, x_j) = \\exp(-\\gamma \\|x_i - x_j\\|^2)$ において、$\\gamma$ を大きくすると各データ点の影響範囲が狭まり、訓練データに細かくフィットする複雑な境界（過学習リスク増）になります。逆に小さくすると滑らかで単純な境界になります。"
+      }
+    ];
+
+    // 難易度別の問題文プレフィックス・調整関数（選択肢は毎回ランダムにシャッフル）
+    function shuffleOptions(questionObj) {
+      const indexedOptions = questionObj.options.map((text, idx) => ({
+        text,
+        isTarget: idx === questionObj.answer
+      }));
+
+      // Fisher-Yates シャッフル
+      for (let i = indexedOptions.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [indexedOptions[i], indexedOptions[j]] = [indexedOptions[j], indexedOptions[i]];
+      }
+
+      return {
+        ...questionObj,
+        options: indexedOptions.map((item) => item.text),
+        answer: indexedOptions.findIndex((item) => item.isTarget)
+      };
+    }
+
+    function buildQuestionSet(difficulty) {
+      return standardQuestions.map((q) => {
+        const shuffled = shuffleOptions(q);
+        if (difficulty === "basic") {
+          return {
+            ...shuffled,
+            question: "【基礎確認】" + shuffled.question
+          };
+        } else if (difficulty === "advanced") {
+          return {
+            ...shuffled,
+            question: "【発展演習】" + shuffled.question
+          };
+        }
+        return shuffled;
+      });
+    }
+
+    // =========================================================================
+    // 2. アプリケーション状態管理 & ローカルストレージ永続化
+    // =========================================================================
+    const STORAGE_KEY = "ml_intro_quiz_progress_v1";
+
+    let currentDifficulty = "standard";
+    let questions = [];
+    let currentIndex = 0;
+    let isCompleted = false;
+
+    // 各問題の回答状態:
+    // { selectedOption: number|null, isCorrect: boolean|null, reviewed: boolean }
+    let userStates = [];
+
+    function saveProgress() {
+      try {
+        const payload = {
+          currentDifficulty,
+          questions,
+          currentIndex,
+          isCompleted,
+          userStates,
+          updatedAt: Date.now()
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      } catch (err) {
+        console.warn("回答状況の保存に失敗しました:", err);
+      }
+    }
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return false;
+        const parsed = JSON.parse(raw);
+
+        if (
+          parsed &&
+          Array.isArray(parsed.questions) &&
+          parsed.questions.length === standardQuestions.length &&
+          Array.isArray(parsed.userStates) &&
+          parsed.userStates.length === standardQuestions.length &&
+          typeof parsed.currentIndex === "number" &&
+          parsed.currentIndex >= 0 &&
+          parsed.currentIndex < standardQuestions.length
+        ) {
+          currentDifficulty = parsed.currentDifficulty || "standard";
+          questions = parsed.questions;
+          currentIndex = parsed.currentIndex;
+          isCompleted = Boolean(parsed.isCompleted);
+          userStates = parsed.userStates;
+          return true;
+        }
+      } catch (err) {
+        console.warn("回答状況の復元に失敗しました:", err);
+      }
+      return false;
+    }
+
+    function initStates() {
+      userStates = questions.map(() => ({
+        selectedOption: null,
+        isCorrect: null,
+        reviewed: false
+      }));
+      currentIndex = 0;
+      isCompleted = false;
+    }
+
+    // =========================================================================
+    // 3. DOM要素の取得
+    // =========================================================================
+    const quizView = document.getElementById("quiz-view");
+    const reviewView = document.getElementById("review-view");
+    const resultView = document.getElementById("result-view");
+
+    const sessionSelector = document.getElementById("session-selector");
+    const progressBar = document.getElementById("progress-bar");
+    const btnResetProgress = document.getElementById("btn-reset-progress");
+    const resetModal = document.getElementById("reset-modal");
+    const btnCancelReset = document.getElementById("btn-cancel-reset");
+    const btnConfirmReset = document.getElementById("btn-confirm-reset");
+
+    const sessionTag = document.getElementById("session-tag");
+    const questionNumber = document.getElementById("question-number");
+    const statusTag = document.getElementById("status-tag");
+    const questionText = document.getElementById("question-text");
+    const optionsContainer = document.getElementById("options-container");
+    const answerFeedback = document.getElementById("answer-feedback");
+    const feedbackHeader = document.getElementById("feedback-header");
+    const feedbackBody = document.getElementById("feedback-body");
+
+    const btnPrev = document.getElementById("btn-prev");
+    const btnReview = document.getElementById("btn-review");
+    const btnNext = document.getElementById("btn-next");
+    const btnNextLabel = document.getElementById("btn-next-label");
+
+    const reviewQBadge = document.getElementById("review-q-badge");
+    const reviewQuestionText = document.getElementById("review-question-text");
+    const reviewCorrectAnswer = document.getElementById("review-correct-answer");
+    const reviewPointText = document.getElementById("review-point-text");
+    const reviewExplanationText = document.getElementById("review-explanation-text");
+    const btnBackToQuestion = document.getElementById("btn-back-to-question");
+
+    // =========================================================================
+    // 4. 画面描画・ロジック
+    // =========================================================================
+    function renderQuestion() {
+      quizView.classList.remove("hidden");
+      reviewView.classList.add("hidden");
+      resultView.classList.add("hidden");
+
+      const q = questions[currentIndex];
+      const state = userStates[currentIndex];
+
+      // ヘッダー・ステータス更新
+      sessionTag.textContent = q.session;
+      questionNumber.textContent = `第 ${currentIndex + 1} 問 / 全 ${questions.length} 問`;
+      progressBar.style.width = `${((currentIndex + 1) / questions.length) * 100}%`;
+
+      // ドロップダウン同期
+      const sessionStartIdx = Math.floor(currentIndex / 5) * 5;
+      sessionSelector.value = String(sessionStartIdx);
+
+      // 回答状態バッジ更新
+      if (state.reviewed) {
+        statusTag.textContent = "見直し済（不正解扱い）";
+        statusTag.className = "text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800";
+      } else if (state.selectedOption !== null) {
+        if (state.isCorrect) {
+          statusTag.textContent = "正解";
+          statusTag.className = "text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800";
+        } else {
+          statusTag.textContent = "不正解";
+          statusTag.className = "text-xs font-bold px-2.5 py-1 rounded-full bg-rose-100 text-rose-800";
+        }
+      } else {
+        statusTag.textContent = "未回答";
+        statusTag.className = "text-xs font-medium px-2.5 py-1 rounded-full bg-slate-200 text-slate-700";
+      }
+
+      // 問題文表示
+      questionText.textContent = q.question;
+
+      // 選択肢生成
+      optionsContainer.innerHTML = "";
+      const labels = ["A", "B", "C", "D"];
+
+      q.options.forEach((optText, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+
+        let baseStyle = "w-full text-left p-4 rounded-xl border-2 transition flex items-start gap-3.5 ";
+        let badgeStyle = "w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold flex-shrink-0 mt-0.5 ";
+
+        if (state.selectedOption === null) {
+          baseStyle += "border-slate-200 bg-white hover:border-indigo-400 hover:bg-indigo-50/40 text-slate-800";
+          badgeStyle += "bg-slate-100 text-slate-700";
+        } else {
+          if (idx === q.answer) {
+            baseStyle += "border-emerald-500 bg-emerald-50 text-emerald-950 font-medium";
+            badgeStyle += "bg-emerald-600 text-white";
+          } else if (idx === state.selectedOption && idx !== q.answer) {
+            baseStyle += "border-rose-400 bg-rose-50 text-rose-950";
+            badgeStyle += "bg-rose-600 text-white";
+          } else {
+            baseStyle += "border-slate-200 bg-slate-50/60 text-slate-500";
+            badgeStyle += "bg-slate-200 text-slate-600";
+          }
+        }
+
+        btn.className = baseStyle;
+        btn.innerHTML = `
+          <span class="${badgeStyle}">${labels[idx]}</span>
+          <span class="text-sm sm:text-base leading-relaxed">${optText}</span>
+        `;
+
+        btn.addEventListener("click", () => handleSelectOption(idx));
+        optionsContainer.appendChild(btn);
+      });
+
+      // 選択後の簡易フィードバック表示
+      if (state.selectedOption !== null) {
+        answerFeedback.classList.remove("hidden");
+        if (state.reviewed) {
+          answerFeedback.className = "mt-5 p-4 rounded-xl border border-amber-200 bg-amber-50 text-sm leading-relaxed";
+          feedbackHeader.className = "font-bold text-amber-800 flex items-center gap-2 mb-1";
+          feedbackHeader.innerHTML = `<i class="fa-solid fa-circle-info"></i> <span>見直し済みのため、この問題は間違いとしてカウントされます</span>`;
+          feedbackBody.textContent = q.explanation;
+        } else if (state.isCorrect) {
+          answerFeedback.className = "mt-5 p-4 rounded-xl border border-emerald-200 bg-emerald-50 text-sm leading-relaxed";
+          feedbackHeader.className = "font-bold text-emerald-800 flex items-center gap-2 mb-1";
+          feedbackHeader.innerHTML = `<i class="fa-solid fa-circle-check"></i> <span>正解です！</span>`;
+          feedbackBody.textContent = q.explanation;
+        } else {
+          answerFeedback.className = "mt-5 p-4 rounded-xl border border-rose-200 bg-rose-50 text-sm leading-relaxed";
+          feedbackHeader.className = "font-bold text-rose-800 flex items-center gap-2 mb-1";
+          feedbackHeader.innerHTML = `<i class="fa-solid fa-circle-xmark"></i> <span>不正解です（正解：${labels[q.answer]}）</span>`;
+          feedbackBody.textContent = q.explanation;
+        }
+      } else {
+        answerFeedback.classList.add("hidden");
+      }
+
+      // ナビゲーションボタン制御
+      btnPrev.disabled = (currentIndex === 0);
+      btnNextLabel.textContent = (currentIndex === questions.length - 1) ? "結果を見る" : "次へ";
+    }
+
+    // 選択肢タップ時の処理
+    function handleSelectOption(optIdx) {
+      const q = questions[currentIndex];
+      const state = userStates[currentIndex];
+
+      if (state.selectedOption === null) {
+        state.selectedOption = optIdx;
+        if (state.reviewed) {
+          state.isCorrect = false;
+        } else {
+          state.isCorrect = (optIdx === q.answer);
+        }
+      } else {
+        state.selectedOption = optIdx;
+      }
+      saveProgress();
+      renderQuestion();
+    }
+
+    // 「見直し」ボタンタップ時の処理
+    function handleReviewClick() {
+      const q = questions[currentIndex];
+      const state = userStates[currentIndex];
+      const labels = ["A", "B", "C", "D"];
+
+      // 見直しをタップした場合は間違いにカウント
+      state.reviewed = true;
+      state.isCorrect = false;
+      saveProgress();
+
+      // 解説画面の内容をセット
+      reviewQBadge.textContent = `第 ${currentIndex + 1} 問`;
+      reviewQuestionText.textContent = q.question;
+      reviewCorrectAnswer.textContent = `${labels[q.answer]}. ${q.options[q.answer]}`;
+      reviewPointText.textContent = q.point;
+      reviewExplanationText.textContent = q.explanation;
+
+      // ビュー切り替え
+      quizView.classList.add("hidden");
+      resultView.classList.add("hidden");
+      reviewView.classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // 全問終了後の結果表示
+    function showResults() {
+      isCompleted = true;
+      saveProgress();
+
+      quizView.classList.add("hidden");
+      reviewView.classList.add("hidden");
+      resultView.classList.remove("hidden");
+      progressBar.style.width = "100%";
+
+      let correctCount = 0;
+      let reviewedCount = 0;
+
+      userStates.forEach((st) => {
+        if (st.reviewed) {
+          reviewedCount++;
+        } else if (st.isCorrect === true) {
+          correctCount++;
+        }
+      });
+
+      const wrongCount = questions.length - correctCount;
+
+      document.getElementById("score-correct").textContent = `${correctCount} 問`;
+      document.getElementById("score-wrong").textContent = `${wrongCount} 問`;
+      document.getElementById("score-reviewed").textContent = `${reviewedCount} 問`;
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // =========================================================================
+    // 5. イベントリスナー設定
+    // =========================================================================
+    btnPrev.addEventListener("click", () => {
+      if (currentIndex > 0) {
+        currentIndex--;
+        isCompleted = false;
+        saveProgress();
+        renderQuestion();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    });
+
+    btnReview.addEventListener("click", () => {
+      handleReviewClick();
+    });
+
+    btnBackToQuestion.addEventListener("click", () => {
+      renderQuestion();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    btnNext.addEventListener("click", () => {
+      if (currentIndex < questions.length - 1) {
+        currentIndex++;
+        saveProgress();
+        renderQuestion();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else {
+        showResults();
+      }
+    });
+
+    sessionSelector.addEventListener("change", (e) => {
+      currentIndex = Number(e.target.value);
+      isCompleted = false;
+      saveProgress();
+      renderQuestion();
+    });
+
+    // リセットボタンと確認モーダル
+    btnResetProgress.addEventListener("click", () => {
+      resetModal.classList.remove("hidden");
+    });
+
+    btnCancelReset.addEventListener("click", () => {
+      resetModal.classList.add("hidden");
+    });
+
+    resetModal.addEventListener("click", (e) => {
+      if (e.target === resetModal) {
+        resetModal.classList.add("hidden");
+      }
+    });
+
+    btnConfirmReset.addEventListener("click", () => {
+      resetModal.classList.add("hidden");
+      questions = buildQuestionSet(currentDifficulty);
+      initStates();
+      saveProgress();
+      renderQuestion();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    // 全問終了後の難易度選択ボタン
+    document.querySelectorAll(".difficulty-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const selectedDiff = btn.getAttribute("data-difficulty");
+        currentDifficulty = selectedDiff;
+
+        questions = buildQuestionSet(selectedDiff);
+        initStates();
+        saveProgress();
+        renderQuestion();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    });
+
+    // ページ離脱・バックグラウンド移行時にも念のため保存
+    window.addEventListener("pagehide", saveProgress);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "hidden") {
+        saveProgress();
+      }
+    });
+
+    // 初期起動（保存データがあれば続きから復元、なければ新規作成）
+    if (loadProgress()) {
+      if (isCompleted) {
+        showResults();
+      } else {
+        renderQuestion();
+      }
+    } else {
+      questions = buildQuestionSet(currentDifficulty);
+      initStates();
+      saveProgress();
+      renderQuestion();
+    }
+  </script>
+</body>
+</html>
