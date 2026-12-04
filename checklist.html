@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>京丹波 味夢の里｜下見チェック＆観察ログ</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Noto Sans JP -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Inter"', '"Noto Sans JP"', 'sans-serif'],
+                    },
+                    colors: {
+                        tanba: {
+                            50: '#f3f7f4',
+                            100: '#e2ede6',
+                            200: '#c6dbce',
+                            500: '#3b7a57',
+                            600: '#2d6245',
+                            700: '#234e37',
+                            800: '#1c3e2c',
+                            900: '#153123',
+                        },
+                        kuromame: {
+                            800: '#27272a',
+                            900: '#18181b',
+                        },
+                        kuri: {
+                            100: '#fef3c7',
+                            500: '#d97706',
+                            600: '#b45309',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* スクロールバー非表示（横スクロールタブ用） */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* タップ時のハイライト調整 */
+        button, label {
+            -webkit-tap-highlight-color: transparent;
+        }
+    </style>
+</head>
+<body class="bg-[#F8F7F4] text-slate-800 font-sans antialiased pb-24">
+
+    <!-- トップヘッダー -->
+    <header class="bg-tanba-800 text-white sticky top-0 z-30 shadow-md">
+        <div class="max-w-2xl mx-auto px-4 pt-3 pb-2">
+            <div class="flex items-center justify-between gap-2">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="bg-kuri-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full tracking-wider">12/5 下見</span>
+                        <h1 class="text-base sm:text-lg font-bold tracking-tight">京丹波 味夢の里 観察ログ</h1>
+                    </div>
+                    <p class="text-[11px] text-tanba-200 mt-0.5">ファシリテーター × データ分析（k-means）視点</p>
+                </div>
+                <div class="text-right shrink-0">
+                    <div id="saveStatus" class="inline-flex items-center gap-1 text-[11px] bg-tanba-900/60 px-2.5 py-1 rounded-full text-tanba-100">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                        <span>自動保存済</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 全体進捗バー -->
+            <div class="mt-2.5 flex items-center gap-2">
+                <div class="flex-1 bg-tanba-900/60 rounded-full h-1.5 overflow-hidden">
+                    <div id="overallProgressBar" class="bg-amber-400 h-full rounded-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+                <span id="overallProgressText" class="text-[11px] font-medium text-tanba-100 tabular-nums">0% 完了</span>
+            </div>
+        </div>
+
+        <!-- タブナビゲーション（順番が前後しても自由に移動可能） -->
+        <nav class="bg-white border-b border-slate-200 text-slate-600">
+            <div class="max-w-2xl mx-auto flex overflow-x-auto no-scrollbar px-2" role="tablist">
+                <button onclick="switchTab('tab1')" id="btn-tab1" role="tab" class="tab-btn flex-1 min-w-[82px] py-2.5 px-2 text-center border-b-2 transition-colors relative">
+                    <div class="text-xs font-bold">① 導線・客層</div>
+                    <div class="text-[10px] opacity-75 mt-0.5" id="badge-tab1">未入力</div>
+                </button>
+                <button onclick="switchTab('tab2')" id="btn-tab2" role="tab" class="tab-btn flex-1 min-w-[82px] py-2.5 px-2 text-center border-b-2 transition-colors relative">
+                    <div class="text-xs font-bold">② 周遊・ホテル</div>
+                    <div class="text-[10px] opacity-75 mt-0.5" id="badge-tab2">未入力</div>
+                </button>
+                <button onclick="switchTab('tab3')" id="btn-tab3" role="tab" class="tab-btn flex-1 min-w-[82px] py-2.5 px-2 text-center border-b-2 transition-colors relative">
+                    <div class="text-xs font-bold">③ 現場・運営</div>
+                    <div class="text-[10px] opacity-75 mt-0.5" id="badge-tab3">未入力</div>
+                </button>
+                <button onclick="switchTab('tab4')" id="btn-tab4" role="tab" class="tab-btn flex-1 min-w-[82px] py-2.5 px-2 text-center border-b-2 transition-colors relative">
+                    <div class="text-xs font-bold">④ 環境・安全</div>
+                    <div class="text-[10px] opacity-75 mt-0.5" id="badge-tab4">未入力</div>
+                </button>
+                <button onclick="switchTab('tab5')" id="btn-tab5" role="tab" class="tab-btn flex-1 min-w-[82px] py-2.5 px-2 text-center border-b-2 transition-colors relative">
+                    <div class="text-xs font-bold">⑤ 出力・仮説</div>
+                    <div class="text-[10px] opacity-75 mt-0.5" id="badge-tab5">まとめ</div>
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- メインコンテンツエリア -->
+    <main class="max-w-2xl mx-auto px-4 pt-4 space-y-5">
+
+        <!-- ========================================== -->
+        <!-- タブ1: ① 人の流れと「滞留・素通り」の境界線 -->
+        <!-- ========================================== -->
+        <section id="tab1" class="tab-panel space-y-4">
+            <div class="bg-tanba-50 border border-tanba-200 rounded-2xl p-3.5 text-xs text-tanba-900 leading-relaxed">
+                <span class="font-bold text-tanba-700">🎯 観察ポイント（k-means特徴量探し）：</span>
+                高速PA側と一般道側の違い、滞在時間・購買点数・同行者の組み合わせを観察し、クラスタリングの仮説を立てます。
+            </div>
+
+            <!-- 1-1. 駐車場と入り口の埋まり方 -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-4">
+                <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                    <span class="w-6 h-6 rounded-lg bg-tanba-100 text-tanba-700 flex items-center justify-center text-xs">1</span>
+                    入り口導線・駐車場の埋まり方
+                </h2>
+
+                <!-- PA側（高速） -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-2">京都縦貫道 PA側（高速）の混雑度</label>
+                    <div class="grid grid-cols-4 gap-2" data-single-select="paParking">
+                        <button type="button" data-val="ガラガラ" class="chip-btn py-2.5 px-1 text-xs font-medium rounded-xl border border-slate-200 bg-slate-50 text-slate-700">ガラガラ</button>
+                        <button type="button" data-val="半分ほど" class="chip-btn py-2.5 px-1 text-xs font-medium rounded-xl border border-slate-200 bg-slate-50 text-slate-700">半分ほど</button>
+                        <button type="button" data-val="かなり混雑" class="chip-btn py-2.5 px-1 text-xs font-medium rounded-xl border border-slate-200 bg-slate-50 text-slate-700">かなり混雑</button>
+                        <button type="button" data-val="満車に近い" class="chip-btn py-2.5 px-1 text-xs font-medium rounded-xl border border-slate-200 bg-slate-50 text-slate-700">満車に近い</button>
+                    </div>
+                </div>
+
+                <!-- 一般道側（国道9号） -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-2">国道9号側（一般道）の混雑度</label>
+                    <div class="grid grid-cols-4 gap-2" data-single-select="localParking">
+                        <button type="button" data-val="ガラガラ" class="chip-btn py-2.5 px-1 text-xs font-medium rounded-xl border border-slate-200 bg-slate-50 text-slate-700">ガラガラ</button>
+                        <button type="button" data-val="半分ほど" class="chip-btn py-2.5 px-1 text-xs font-medium rounded-xl border border-slate-200 bg-slate-50 text-slate-700">半分ほど</button>
+                        <button type="button" data-val="かなり混雑" class="chip-btn py-2.5 px-1 text-xs font-medium rounded-xl border border-slate-200 bg-slate-50 text-slate-700">かなり混雑</button>
+                        <button type="button" data-val="満車に近い" class="chip-btn py-2.5 px-1 text-xs font-medium rounded-xl border border-slate-200 bg-slate-50 text-slate-700">満車に近い</button>
+                    </div>
+                </div>
+
+                <!-- 導線の特徴（複数選択） -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-2">導線で気づいた特徴（複数選択可）</label>
+                    <div class="flex flex-wrap gap-2" data-multi-select="flowFeatures">
+                        <button type="button" data-val="PA客はトイレ直行が多い" class="chip-btn py-2 px-3 text-xs font-medium rounded-xl border border-slate-200 bg-slate-50 text-slate-700">PA客はトイレ直行が多い</button>
+                        <button type="button" data-val="一般道客はマルシェ直行" class="chip-btn py-2 px-3 text-xs font-medium rounded-xl border border-slate-200 bg-slate-50 text-slate-700">一般道客はマルシェ直行</button>
+                        <button type="button" data-val="PA側からの入口が目立たない" class="chip-btn py-2 px-3 text-xs font-medium rounded-xl border border-slate-200 bg-slate-50 text-slate-700">PA側からの入口が目立たない</button>
+                        <button type="button" data-val="自販機・喫煙所で折り返す人多数" class="chip-btn py-2 px-3 text-xs font-medium rounded-xl border border-slate-200 bg-slate-50 text-slate-700">自販機・喫煙所で折り返す人多数</button>
+                        <button type="button" data-val="館内へ吸い込まれる流れが良い" class="chip-btn py-2 px-3 text-xs font-medium rounded-xl border border-slate-200 bg-slate-50 text-slate-700">館内へ吸い込まれる流れが良い</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 1-2. クイック客層観察ログ（タップだけでサンプル蓄積） -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border-2 border-tanba-200 space-y-4">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-sm font-bold text-tanba-800 flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-lg bg-tanba-600 text-white flex items-center justify-center text-xs">★</span>
+                        クイック客層サンプル記録
+                    </h2>
+                    <span id="sampleCountBadge" class="text-xs font-bold bg-tanba-100 text-tanba-800 px-2.5 py-0.5 rounded-full">0件記録</span>
+                </div>
+                <p class="text-[11px] text-slate-500 -mt-2">目についたお客様の行動をタップで記録（k-meansのクラスター仮説づくりに直結します）</p>
+
+                <!-- 同行者タイプ -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1.5">① 同行者・属性</label>
+                    <div class="flex flex-wrap gap-1.5" id="obs-group">
+                        <button type="button" onclick="selectObs('group', this)" data-val="家族連れ" class="obs-chip py-2 px-3 text-xs rounded-xl border border-slate-200 bg-slate-50">👨‍👩‍👧 家族連れ</button>
+                        <button type="button" onclick="selectObs('group', this)" data-val="夫婦・カップル" class="obs-chip py-2 px-3 text-xs rounded-xl border border-slate-200 bg-slate-50">👫 夫婦・カップル</button>
+                        <button type="button" onclick="selectObs('group', this)" data-val="シニア層" class="obs-chip py-2 px-3 text-xs rounded-xl border border-slate-200 bg-slate-50">🧓 シニア層</button>
+                        <button type="button" onclick="selectObs('group', this)" data-val="ライダー/車好き" class="obs-chip py-2 px-3 text-xs rounded-xl border border-slate-200 bg-slate-50">🏍️ ライダー/ドライブ</button>
+                        <button type="button" onclick="selectObs('group', this)" data-val="単独(ビジネス/移動)" class="obs-chip py-2 px-3 text-xs rounded-xl border border-slate-200 bg-slate-50">💼 単独・ビジネス</button>
+                        <button type="button" onclick="selectObs('group', this)" data-val="地元客風" class="obs-chip py-2 px-3 text-xs rounded-xl border border-slate-200 bg-slate-50">🏠 地元客風</button>
+                    </div>
+                </div>
+
+                <!-- 滞在・行動パターン -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1.5">② 滞在・行動パターン</label>
+                    <div class="flex flex-wrap gap-1.5" id="obs-action">
+                        <button type="button" onclick="selectObs('action', this)" data-val="トイレ・自販機のみ(〜10分)" class="obs-chip py-2 px-3 text-xs rounded-xl border border-slate-200 bg-slate-50">🚻 トイレ・自販機のみ</button>
+                        <button type="button" onclick="selectObs('action', this)" data-val="フードコート飲食" class="obs-chip py-2 px-3 text-xs rounded-xl border border-slate-200 bg-slate-50">🍜 飲食・休憩</button>
+                        <button type="button" onclick="selectObs('action', this)" data-val="マルシェ(カゴ一杯)" class="obs-chip py-2 px-3 text-xs rounded-xl border border-slate-200 bg-slate-50">🧺 マルシェ大量買い</button>
+                        <button type="button" onclick="selectObs('action', this)" data-val="マルシェ(少量・目的買い)" class="obs-chip py-2 px-3 text-xs rounded-xl border border-slate-200 bg-slate-50">🛍️ 少量・目的買い</button>
+                        <button type="button" onclick="selectObs('action', this)" data-val="特産品・お土産探し" class="obs-chip py-2 px-3 text-xs rounded-xl border border-slate-200 bg-slate-50">🎁 お土産じっくり</button>
+                    </div>
+                </div>
+
+                <!-- 購買カテゴリの傾向（複数選択可） -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1.5">③ 手に取っていた商品（複数可・任意）</label>
+                    <div class="flex flex-wrap gap-1.5" id="obs-items">
+                        <button type="button" onclick="toggleObsItem(this)" data-val="黒豆・栗・特産" class="obs-item-chip py-1.5 px-2.5 text-xs rounded-lg border border-slate-200 bg-slate-50">黒豆・栗・特産</button>
+                        <button type="button" onclick="toggleObsItem(this)" data-val="地元野菜" class="obs-item-chip py-1.5 px-2.5 text-xs rounded-lg border border-slate-200 bg-slate-50">地元野菜</button>
+                        <button type="button" onclick="toggleObsItem(this)" data-val="惣菜・弁当" class="obs-item-chip py-1.5 px-2.5 text-xs rounded-lg border border-slate-200 bg-slate-50">惣菜・弁当</button>
+                        <button type="button" onclick="toggleObsItem(this)" data-val="パン・スイーツ" class="obs-item-chip py-1.5 px-2.5 text-xs rounded-lg border border-slate-200 bg-slate-50">パン・スイーツ</button>
+                        <button type="button" onclick="toggleObsItem(this)" data-val="飲料・軽食" class="obs-item-chip py-1.5 px-2.5 text-xs rounded-lg border border-slate-200 bg-slate-50">飲料・軽食</button>
+                    </div>
+                </div>
+
+                <!-- 一言メモ＋追加ボタン -->
+                <div class="flex gap-2">
+                    <input type="text" id="obs-memo" placeholder="一言メモ（例：大阪ナンバー、黒豆パンだけ購入）" class="flex-1 text-xs rounded-xl border border-slate-300 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-tanba-500">
+                    <button type="button" onclick="addObservationSample()" class="bg-tanba-600 hover:bg-tanba-700 active:scale-95 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-sm transition-all shrink-0">
+                        ＋ 記録
+                    </button>
+                </div>
+
+                <!-- 記録済みリスト -->
+                <div id="obsListContainer" class="space-y-2 pt-2 border-t border-slate-100 hidden">
+                    <div class="text-[11px] font-bold text-slate-500">記録済みの観察サンプル</div>
+                    <div id="obsList" class="space-y-2 max-h-60 overflow-y-auto pr-1"></div>
+                </div>
+            </div>
+
+            <!-- 1-3. 棚（売れ筋・死に筋）と導線の自由メモ -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-2">
+                <label for="memo-tab1" class="block text-sm font-bold text-slate-800">📝 売れ筋・死に筋の棚＆人の流れメモ</label>
+                <p class="text-[11px] text-slate-500">よく売れていた棚、誰も立ち止まらない死角、素通りと滞留の境界線など</p>
+                <textarea id="memo-tab1" rows="3" data-memo="memoTab1" placeholder="例：黒豆パンコーナーは行列だが、奥の工芸品棚は人が少ない。PA側のドアから入るとすぐ右にトイレがあり、マルシェ側を見ずに戻る人が多い..." class="w-full text-sm rounded-xl border border-slate-300 p-3 focus:outline-none focus:ring-2 focus:ring-tanba-500"></textarea>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- タブ2: ② 町内周遊への「ハードル」と「フック」 -->
+        <!-- ========================================== -->
+        <section id="tab2" class="tab-panel hidden space-y-4">
+            <div class="bg-tanba-50 border border-tanba-200 rounded-2xl p-3.5 text-xs text-tanba-900 leading-relaxed">
+                <span class="font-bold text-tanba-700">🎯 観察ポイント（周遊と宿泊連携）：</span>
+                観光パンフレットやサイネージの効き目と、本番の宿泊先「フェアフィールド・バイ・マリオット」との距離感・夜の環境を確認します。
+            </div>
+
+            <!-- 2-1. 情報発信の現状 -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-4">
+                <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                    <span class="w-6 h-6 rounded-lg bg-tanba-100 text-tanba-700 flex items-center justify-center text-xs">1</span>
+                    館内の観光情報発信（パンフ・サイネージ）
+                </h2>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-2">パンフ・サイネージの配置と目立ち度（複数選択可）</label>
+                    <div class="flex flex-wrap gap-2" data-multi-select="infoPlacement">
+                        <button type="button" data-val="動線上の目立つ場所にある" class="chip-btn py-2 px-3 text-xs font-medium rounded-xl border border-slate-200 bg-slate-50 text-slate-700">動線上の目立つ場所にある</button>
+                        <button type="button" data-val="端や死角にあり気づきにくい" class="chip-btn py-2 px-3 text-xs font-medium rounded-xl border border-slate-200 bg-slate-50 text-slate-700">端や死角にあり気づきにくい</button>
+                        <button type="button" data-val="情報が多すぎて選びにくい" class="chip-btn py-2 px-3 text-xs font-medium rounded-xl border border-slate-200 bg-slate-50 text-slate-700">情報が多すぎて選びにくい</button>
+                        <button type="button" data-val="デジタルサイネージが機能している" class="chip-btn py-2 px-3 text-xs font-medium rounded-xl border border-slate-200 bg-slate-50 text-slate-700">サイネージが機能している</button>
+                        <button type="button" data-val="町内飲食店マップが分かりやすい" class="chip-btn py-2 px-3 text-xs font-medium rounded-xl border border-slate-200 bg-slate-50 text-slate-700">町内マップが分かりやすい</button>
+                        <button type="button" data-val="冬・季節の推し情報が不足" class="chip-btn py-2 px-3 text-xs font-medium rounded-xl border border-slate-200 bg-slate-50 text-slate-700">季節の推し情報が不足</button>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-2">実際に立ち止まって見ている人の割合</label>
+                    <div class="grid grid-cols-3 gap-2" data-single-select="infoStopRate">
+                        <button type="button" data-val="ほぼ素通り(0〜1割)" class="chip-btn py-2.5 px-2 text-xs font-medium rounded-xl border border-slate-200 bg-slate-50 text-slate-700">ほぼ素通り<br><span class="text-[10px] opacity-75">(0〜1割)</span></button>
+                        <button type="button" data-val="ちらほら見る(2〜3割)" class="chip-btn py-2.5 px-2 text-xs font-medium rounded-xl border border-slate-200 bg-slate-50 text-slate-700">ちらほら見る<br><span class="text-[10px] opacity-75">(2〜3割)</span></button>
+                        <button type="button" data-val="よく見られている(4割〜)" class="chip-btn py-2.5 px-2 text-xs font-medium rounded-xl border border-slate-200 bg-slate-50 text-slate-700">よく見られる<br><span class="text-[10px] opacity-75">(4割〜)</span></button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2-2. 隣接ホテルとのつながり -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-4">
+                <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                    <span class="w-6 h-6 rounded-lg bg-tanba-100 text-tanba-700 flex items-center justify-center text-xs">2</span>
+                    フェアフィールド・バイ・マリオットとの連携
+                </h2>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-2">ホテルとの導線・距離感</label>
+                    <div class="grid grid-cols-2 gap-2" data-single-select="hotelDistance">
+                        <button type="button" data-val="すぐ隣で一体感あり(徒歩1-2分)" class="chip-btn py-2.5 px-2 text-xs font-medium rounded-xl border border-slate-200 bg-slate-50 text-slate-700">すぐ隣・一体感あり(1-2分)</button>
+                        <button type="button" data-val="近いが段差や道路がある" class="chip-btn py-2.5 px-2 text-xs font-medium rounded-xl border border-slate-200 bg-slate-50 text-slate-700">近いが段差・道路あり</button>
+                        <button type="button" data-val="少し離れている(徒歩3-5分)" class="chip-btn py-2.5 px-2 text-xs font-medium rounded-xl border border-slate-200 bg-slate-50 text-slate-700">少し離れている(3-5分)</button>
+                        <button type="button" data-val="案内表示が少なく迷いやすい" class="chip-btn py-2.5 px-2 text-xs font-medium rounded-xl border border-slate-200 bg-slate-50 text-slate-700">案内表示が少ない</button>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-2">周辺・夕方以降の環境チェック（複数選択可）</label>
+                    <div class="flex flex-wrap gap-2" data-multi-select="hotelEnv">
+                        <button type="button" data-val="夜の飲食店が近くに少ない" class="chip-btn py-2 px-3 text-xs font-medium rounded-xl border border-slate-200 bg-slate-50 text-slate-700">夜の飲食店が少ない</button>
+                        <button type="button" data-val="街灯が少なく夜は暗そう" class="chip-btn py-2 px-3 text-xs font-medium rounded-xl border border-slate-200 bg-slate-50 text-slate-700">街灯が少なく暗そう</button>
+                        <button type="button" data-val="コンビニ・買い出しは車必須" class="chip-btn py-2 px-3 text-xs font-medium rounded-xl border border-slate-200 bg-slate-50 text-slate-700">買い出しは車必須</button>
+                        <button type="button" data-val="道の駅閉店後の過ごし方が課題" class="chip-btn py-2 px-3 text-xs font-medium rounded-xl border border-slate-200 bg-slate-50 text-slate-700">道の駅閉店後の過ごし方が課題</button>
+                        <button type="button" data-val="静かで合宿・議論に集中できそう" class="chip-btn py-2 px-3 text-xs font-medium rounded-xl border border-slate-200 bg-slate-50 text-slate-700">静かで議論に集中できそう</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2-3. 自由メモ -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-2">
+                <label for="memo-tab2" class="block text-sm font-bold text-slate-800">📝 周遊フック・ホテル周辺の具体的な気づき</label>
+                <textarea id="memo-tab2" rows="3" data-memo="memoTab2" placeholder="例：パンフ棚はトイレ横にひっそり置かれていた。マリオット宿泊客が夕食難民にならないための仕掛けがフックになりそう..." class="w-full text-sm rounded-xl border border-slate-300 p-3 focus:outline-none focus:ring-2 focus:ring-tanba-500"></textarea>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- タブ3: ③ 現場スタッフのオペレーションと余裕度 -->
+        <!-- ========================================== -->
+        <section id="tab3" class="tab-panel hidden space-y-4">
+            <div class="bg-tanba-50 border border-tanba-200 rounded-2xl p-3.5 text-xs text-tanba-900 leading-relaxed">
+                <span class="font-bold text-tanba-700">🎯 観察ポイント（1/20現地ヒアリング準備）：</span>
+                どの時間帯なら話を聞けそうか、現場が一番手が回っていない（困っていそうな）業務は何か当たりをつけます。
+            </div>
+
+            <!-- 3-1. 時間帯別の混雑・余裕度 -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
+                <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                    <span class="w-6 h-6 rounded-lg bg-tanba-100 text-tanba-700 flex items-center justify-center text-xs">1</span>
+                    レジ・売場の混雑とスタッフ余裕度
+                </h2>
+                <p class="text-[11px] text-slate-500">実際に見た時間帯だけタップして記録してください</p>
+
+                <div class="space-y-2.5">
+                    <!-- 午前 -->
+                    <div class="flex items-center justify-between gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                        <span class="text-xs font-bold text-slate-700 w-24 shrink-0">午前 (9-11時)</span>
+                        <div class="grid grid-cols-3 gap-1.5 flex-1" data-single-select="busyMorning">
+                            <button type="button" data-val="余裕あり" class="chip-btn py-1.5 text-[11px] font-medium rounded-lg border border-slate-200 bg-white text-slate-700">余裕あり</button>
+                            <button type="button" data-val="普通" class="chip-btn py-1.5 text-[11px] font-medium rounded-lg border border-slate-200 bg-white text-slate-700">普通</button>
+                            <button type="button" data-val="混雑・多忙" class="chip-btn py-1.5 text-[11px] font-medium rounded-lg border border-slate-200 bg-white text-slate-700">混雑・多忙</button>
+                        </div>
+                    </div>
+                    <!-- 昼ピーク -->
+                    <div class="flex items-center justify-between gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                        <span class="text-xs font-bold text-slate-700 w-24 shrink-0">昼 (11-14時)</span>
+                        <div class="grid grid-cols-3 gap-1.5 flex-1" data-single-select="busyNoon">
+                            <button type="button" data-val="余裕あり" class="chip-btn py-1.5 text-[11px] font-medium rounded-lg border border-slate-200 bg-white text-slate-700">余裕あり</button>
+                            <button type="button" data-val="普通" class="chip-btn py-1.5 text-[11px] font-medium rounded-lg border border-slate-200 bg-white text-slate-700">普通</button>
+                            <button type="button" data-val="混雑・多忙" class="chip-btn py-1.5 text-[11px] font-medium rounded-lg border border-slate-200 bg-white text-slate-700">混雑・多忙</button>
+                        </div>
+                    </div>
+                    <!-- 午後 -->
+                    <div class="flex items-center justify-between gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                        <span class="text-xs font-bold text-slate-700 w-24 shrink-0">午後 (14-16時)</span>
+                        <div class="grid grid-cols-3 gap-1.5 flex-1" data-single-select="busyAfternoon">
+                            <button type="button" data-val="余裕あり" class="chip-btn py-1.5 text-[11px] font-medium rounded-lg border border-slate-200 bg-white text-slate-700">余裕あり</button>
+                            <button type="button" data-val="普通" class="chip-btn py-1.5 text-[11px] font-medium rounded-lg border border-slate-200 bg-white text-slate-700">普通</button>
+                            <button type="button" data-val="混雑・多忙" class="chip-btn py-1.5 text-[11px] font-medium rounded-lg border border-slate-200 bg-white text-slate-700">混雑・多忙</button>
+                        </div>
+                    </div>
+                    <!-- 夕方 -->
+                    <div class="flex items-center justify-between gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                        <span class="text-xs font-bold text-slate-700 w-24 shrink-0">夕方 (16時〜)</span>
+                        <div class="grid grid-cols-3 gap-1.5 flex-1" data-single-select="busyEvening">
+                            <button type="button" data-val="余裕あり" class="chip-btn py-1.5 text-[11px] font-medium rounded-lg border border-slate-200 bg-white text-slate-700">余裕あり</button>
+                            <button type="button" data-val="普通" class="chip-btn py-1.5 text-[11px] font-medium rounded-lg border border-slate-200 bg-white text-slate-700">普通</button>
+                            <button type="button" data-val="混雑・多忙" class="chip-btn py-1.5 text-[11px] font-medium rounded-lg border border-slate-200 bg-white text-slate-700">混雑・多忙</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3-2. ヒアリング狙い目と困っていそうな業務 -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-4">
+                <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                    <span class="w-6 h-6 rounded-lg bg-tanba-100 text-tanba-700 flex items-center justify-center text-xs">2</span>
+                    ヒアリング時間帯・現場の課題仮説
+                </h2>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-2">1/20ヒアリングを狙いやすそうな時間帯（複数可）</label>
+                    <div class="flex flex-wrap gap-2" data-multi-select="hearingTime">
+                        <button type="button" data-val="開店直後(9時台)" class="chip-btn py-2 px-3 text-xs font-medium rounded-xl border border-slate-200 bg-slate-50 text-slate-700">開店直後(9時台)</button>
+                        <button type="button" data-val="10時台" class="chip-btn py-2 px-3 text-xs font-medium rounded-xl border border-slate-200 bg-slate-50 text-slate-700">10時台</button>
+                        <button type="button" data-val="14〜15時台" class="chip-btn py-2 px-3 text-xs font-medium rounded-xl border border-slate-200 bg-slate-50 text-slate-700">14〜15時台</button>
+                        <button type="button" data-val="16時以降" class="chip-btn py-2 px-3 text-xs font-medium rounded-xl border border-slate-200 bg-slate-50 text-slate-700">16時以降</button>
+                        <button type="button" data-val="観光案内所は比較的聞きやすい" class="chip-btn py-2 px-3 text-xs font-medium rounded-xl border border-slate-200 bg-slate-50 text-slate-700">観光案内所は聞きやすい</button>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-2">手が回っていなさそう・大変そうな業務（複数可）</label>
+                    <div class="flex flex-wrap gap-2" data-multi-select="staffPainPoints">
+                        <button type="button" data-val="レジ待ち・会計対応" class="chip-btn py-2 px-3 text-xs font-medium rounded-xl border border-slate-200 bg-slate-50 text-slate-700">レジ待ち・会計対応</button>
+                        <button type="button" data-val="品出し・欠品補充" class="chip-btn py-2 px-3 text-xs font-medium rounded-xl border border-slate-200 bg-slate-50 text-slate-700">品出し・欠品補充</button>
+                        <button type="button" data-val="飲食の提供・片付け" class="chip-btn py-2 px-3 text-xs font-medium rounded-xl border border-slate-200 bg-slate-50 text-slate-700">飲食の提供・片付け</button>
+                        <button type="button" data-val="売り場POP・案内更新" class="chip-btn py-2 px-3 text-xs font-medium rounded-xl border border-slate-200 bg-slate-50 text-slate-700">売り場POP・案内更新</button>
+                        <button type="button" data-val="観光案内・道案内" class="chip-btn py-2 px-3 text-xs font-medium rounded-xl border border-slate-200 bg-slate-50 text-slate-700">観光案内・道案内</button>
+                        <button type="button" data-val="生産者との調整・検品" class="chip-btn py-2 px-3 text-xs font-medium rounded-xl border border-slate-200 bg-slate-50 text-slate-700">生産者対応・検品</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3-3. 自由メモ -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-2">
+                <label for="memo-tab3" class="block text-sm font-bold text-slate-800">📝 現場オペレーション・スタッフへの質問アイデア</label>
+                <textarea id="memo-tab3" rows="3" data-memo="memoTab3" placeholder="例：13時過ぎに地元野菜の棚がかなり空になっていた。品出しのタイミングと平日の客層の違いを駅長さんに聞いてみたい..." class="w-full text-sm rounded-xl border border-slate-300 p-3 focus:outline-none focus:ring-2 focus:ring-tanba-500"></textarea>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- タブ4: ④ 1月（真冬）に向けた環境と安全管理 -->
+        <!-- ========================================== -->
+        <section id="tab4" class="tab-panel hidden space-y-4">
+            <div class="bg-tanba-50 border border-tanba-200 rounded-2xl p-3.5 text-xs text-tanba-900 leading-relaxed">
+                <span class="font-bold text-tanba-700">🎯 観察ポイント（ファシリテーター視点）：</span>
+                1月本番（極寒）でメンバーの体調管理（100点満点チェック）をリードするため、リアルな寒さ・寒暖差・移動負担を確認します。
+            </div>
+
+            <!-- 4-1. 寒さと寒暖差 -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-4">
+                <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                    <span class="w-6 h-6 rounded-lg bg-tanba-100 text-tanba-700 flex items-center justify-center text-xs">1</span>
+                    12月初旬の体感温度と寒暖差
+                </h2>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-2">屋外の体感寒さ（12/5時点）</label>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" data-single-select="coldness">
+                        <button type="button" data-val="想定より暖かい" class="chip-btn py-2.5 px-2 text-xs font-medium rounded-xl border border-slate-200 bg-slate-50 text-slate-700">想定より暖かい</button>
+                        <button type="button" data-val="肌寒い程度" class="chip-btn py-2.5 px-2 text-xs font-medium rounded-xl border border-slate-200 bg-slate-50 text-slate-700">肌寒い程度</button>
+                        <button type="button" data-val="かなり冷え込む" class="chip-btn py-2.5 px-2 text-xs font-medium rounded-xl border border-slate-200 bg-slate-50 text-slate-700">かなり冷え込む</button>
+                        <button type="button" data-val="極寒・風が強い" class="chip-btn py-2.5 px-2 text-xs font-medium rounded-xl border border-slate-200 bg-slate-50 text-slate-700">極寒・風が強い</button>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-2">館内と屋外の寒暖差・設備（複数可）</label>
+                    <div class="flex flex-wrap gap-2" data-multi-select="indoorTemp">
+                        <button type="button" data-val="館内は暖かい(脱ぎ着が必要)" class="chip-btn py-2 px-3 text-xs font-medium rounded-xl border border-slate-200 bg-slate-50 text-slate-700">館内は暖かい(脱ぎ着必要)</button>
+                        <button type="button" data-val="自動ドア付近がかなり寒い" class="chip-btn py-2 px-3 text-xs font-medium rounded-xl border border-slate-200 bg-slate-50 text-slate-700">自動ドア付近が寒い</button>
+                        <button type="button" data-val="館内も足元が冷える" class="chip-btn py-2 px-3 text-xs font-medium rounded-xl border border-slate-200 bg-slate-50 text-slate-700">館内も足元が冷える</button>
+                        <button type="button" data-val="休憩ベンチ・座れる場所が少ない" class="chip-btn py-2 px-3 text-xs font-medium rounded-xl border border-slate-200 bg-slate-50 text-slate-700">座れる場所が少ない</button>
+                        <button type="button" data-val="Wi-Fiや電源環境を確認済" class="chip-btn py-2 px-3 text-xs font-medium rounded-xl border border-slate-200 bg-slate-50 text-slate-700">Wi-Fi/電源を確認済</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4-2. 移動手段と安全管理 -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-4">
+                <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                    <span class="w-6 h-6 rounded-lg bg-tanba-100 text-tanba-700 flex items-center justify-center text-xs">2</span>
+                    アクセス・リアル所要時間と安全チェック
+                </h2>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-2">本日の移動手段</label>
+                    <div class="grid grid-cols-3 gap-2" data-single-select="transport">
+                        <button type="button" data-val="車（高速利用）" class="chip-btn py-2 px-2 text-xs font-medium rounded-xl border border-slate-200 bg-slate-50 text-slate-700">🚗 車(高速)</button>
+                        <button type="button" data-val="車（一般道）" class="chip-btn py-2 px-2 text-xs font-medium rounded-xl border border-slate-200 bg-slate-50 text-slate-700">🚙 車(一般道)</button>
+                        <button type="button" data-val="電車＋バス" class="chip-btn py-2 px-2 text-xs font-medium rounded-xl border border-slate-200 bg-slate-50 text-slate-700">🚌 電車＋バス</button>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="travel-time" class="block text-xs font-semibold text-slate-600 mb-1.5">片道のリアル所要時間・ルートメモ</label>
+                    <input type="text" id="travel-time" data-memo="travelTime" placeholder="例：大阪から高速で約1時間20分（トンネル手前で少し混雑）" class="w-full text-sm rounded-xl border border-slate-300 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-tanba-500">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-2">1月本番に向けたリスク・注意点（複数可）</label>
+                    <div class="flex flex-wrap gap-2" data-multi-select="safetyRisks">
+                        <button type="button" data-val="1月は路面凍結・積雪に要注意" class="chip-btn py-2 px-3 text-xs font-medium rounded-xl border border-slate-200 bg-slate-50 text-slate-700">路面凍結・積雪に要注意</button>
+                        <button type="button" data-val="バスの本数・待ち時間の寒さ注意" class="chip-btn py-2 px-3 text-xs font-medium rounded-xl border border-slate-200 bg-slate-50 text-slate-700">バス待ちの寒さ注意</button>
+                        <button type="button" data-val="ホッカイロ・厚手靴下を推奨" class="chip-btn py-2 px-3 text-xs font-medium rounded-xl border border-slate-200 bg-slate-50 text-slate-700">カイロ・防寒具を推奨</button>
+                        <button type="button" data-val="スマホ電波が弱いエリアあり" class="chip-btn py-2 px-3 text-xs font-medium rounded-xl border border-slate-200 bg-slate-50 text-slate-700">電波が弱いエリアあり</button>
+                        <button type="button" data-val="温かい飲み物・休憩場所を確保" class="chip-btn py-2 px-3 text-xs font-medium rounded-xl border border-slate-200 bg-slate-50 text-slate-700">休憩・温まる場所を確保</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4-3. 自由メモ -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-2">
+                <label for="memo-tab4" class="block text-sm font-bold text-slate-800">📝 メンバーへの事前アナウンス・体調管理メモ</label>
+                <textarea id="memo-tab4" rows="3" data-memo="memoTab4" placeholder="例：12/14キックオフで「足元が冷えるので暖かい靴と脱ぎ着できる上着を」と共有すると良さそう..." class="w-full text-sm rounded-xl border border-slate-300 p-3 focus:outline-none focus:ring-2 focus:ring-tanba-500"></textarea>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- タブ5: ⑤ k-means仮説まとめ・データ出力 -->
+        <!-- ========================================== -->
+        <section id="tab5" class="tab-panel hidden space-y-4">
+            <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3.5 text-xs text-amber-900 leading-relaxed">
+                <span class="font-bold text-amber-800">💡 下見後のステップへ：</span>
+                ここでまとめた記録をコピーして貼り付ければ、そのまま<strong>k-means法（Colab）の分析設計図</strong>や<strong>現場ヒアリングの質問リスト</strong>を作成できます！
+            </div>
+
+            <!-- 5-1. k-means法で試してみたい特徴量（軸） -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
+                <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                    <span class="w-6 h-6 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center text-xs">📊</span>
+                    k-means法で切ってみたい特徴量（仮説）
+                </h2>
+                <div class="flex flex-wrap gap-2" data-multi-select="kmeansAxes">
+                    <button type="button" data-val="購買点数 × 来店時間帯" class="chip-btn py-2 px-3 text-xs font-medium rounded-xl border border-slate-200 bg-slate-50 text-slate-700">購買点数 × 来店時間帯</button>
+                    <button type="button" data-val="商品カテゴリ構成比（併買の偏り）" class="chip-btn py-2 px-3 text-xs font-medium rounded-xl border border-slate-200 bg-slate-50 text-slate-700">商品カテゴリ構成比（併買）</button>
+                    <button type="button" data-val="曜日・時間帯 × 客単価" class="chip-btn py-2 px-3 text-xs font-medium rounded-xl border border-slate-200 bg-slate-50 text-slate-700">曜日・時間帯 × 客単価</button>
+                    <button type="button" data-val="地元野菜 × 惣菜の隠れファン層" class="chip-btn py-2 px-3 text-xs font-medium rounded-xl border border-slate-200 bg-slate-50 text-slate-700">地元野菜 × 惣菜の隠れファン</button>
+                    <button type="button" data-val="高速急ぎ客 vs 地元じっくり客の分離" class="chip-btn py-2 px-3 text-xs font-medium rounded-xl border border-slate-200 bg-slate-50 text-slate-700">急ぎ客 vs じっくり客の分離</button>
+                </div>
+
+                <textarea id="memo-kmeans" rows="3" data-memo="memoKmeans" placeholder="下見を終えて浮かんだ「こんなクラスターがありそう！」という仮説や、チームビルディング（ふきだしくん等）のアイデア..." class="w-full text-sm rounded-xl border border-slate-300 p-3 focus:outline-none focus:ring-2 focus:ring-tanba-500 mt-2"></textarea>
+            </div>
+
+            <!-- 5-2. エクスポート・共有アクション -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
+                <h2 class="text-sm font-bold text-slate-800">📤 記録データの出力・バックアップ</h2>
+
+                <button type="button" onclick="copyMarkdownReport()" class="w-full bg-tanba-600 hover:bg-tanba-700 active:scale-[0.99] text-white font-bold py-3.5 px-4 rounded-xl shadow-sm flex items-center justify-center gap-2 transition-all">
+                    <span>📋</span>
+                    <span>全記録をレポート形式でコピー (Markdown)</span>
+                </button>
+                <p class="text-[11px] text-slate-500 text-center">※チャットやメモ帳にそのまま貼り付けて分析コード作成に使えます</p>
+
+                <div class="grid grid-cols-2 gap-2 pt-2">
+                    <button type="button" onclick="downloadCSV()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs py-3 px-3 rounded-xl flex items-center justify-center gap-1.5 transition-colors">
+                        <span>📊</span> 客層ログをCSV保存
+                    </button>
+                    <button type="button" onclick="downloadJSON()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs py-3 px-3 rounded-xl flex items-center justify-center gap-1.5 transition-colors">
+                        <span>💾</span> 全データJSON保存
+                    </button>
+                </div>
+            </div>
+
+            <!-- 5-3. プレビュー表示 -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-2">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-xs font-bold text-slate-500 uppercase tracking-wider">レポートプレビュー</h2>
+                    <button type="button" onclick="updateReportPreview()" class="text-xs text-tanba-600 font-semibold">更新</button>
+                </div>
+                <pre id="reportPreview" class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-[11px] text-slate-700 whitespace-pre-wrap font-mono max-h-72 overflow-y-auto leading-relaxed"></pre>
+            </div>
+
+            <!-- データリセット -->
+            <div class="pt-2 text-center">
+                <button type="button" onclick="openResetModal()" class="text-xs text-red-500 hover:text-red-700 underline py-2 px-4">
+                    入力データをすべてリセットする
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 画面下部のクイック前後移動バー -->
+    <div class="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur border-t border-slate-200 px-4 py-2.5 z-20">
+        <div class="max-w-2xl mx-auto flex items-center justify-between gap-3">
+            <button type="button" id="prevTabBtn" onclick="moveTab(-1)" class="flex-1 py-2.5 px-3 rounded-xl border border-slate-300 text-slate-700 text-xs font-bold active:bg-slate-100 disabled:opacity-30">
+                ← 前の項目
+            </button>
+            <button type="button" onclick="switchTab('tab5')" class="py-2.5 px-4 rounded-xl bg-amber-100 text-amber-900 text-xs font-bold active:bg-amber-200 shrink-0">
+                📋 出力へ
+            </button>
+            <button type="button" id="nextTabBtn" onclick="moveTab(1)" class="flex-1 py-2.5 px-3 rounded-xl bg-tanba-700 text-white text-xs font-bold active:bg-tanba-800 disabled:opacity-30">
+                次の項目 →
+            </button>
+        </div>
+    </div>
+
+    <!-- カスタムトースト通知 -->
+    <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 bg-kuromame-900 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-all duration-300 z-50 whitespace-nowrap">
+        通知メッセージ
+    </div>
+
+    <!-- カスタムリセット確認モーダル（alert/confirm不使用） -->
+    <div id="resetModal" class="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl space-y-4">
+            <h3 class="text-base font-bold text-slate-800">データをリセットしますか？</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">これまで記録した選択項目、客層サンプル、メモがすべて消去されます。必要な場合は先にコピーまたはJSON保存を行ってください。</p>
+            <div class="flex gap-2 justify-end pt-2">
+                <button type="button" onclick="closeResetModal()" class="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200">キャンセル</button>
+                <button type="button" onclick="confirmResetData()" class="px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-red-600 hover:bg-red-700">すべて消去する</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * 京丹波 味夢の里 下見チェックアプリ
+         * ローカルストレージ自動保存・タブ切り替え・クイック客層ログ・エクスポート機能
+         */
+        const STORAGE_KEY = 'kyotamba_fieldwork_2026_v1';
+        const TAB_ORDER = ['tab1', 'tab2', 'tab3', 'tab4', 'tab5'];
+        let currentTab = 'tab1';
+
+        // 初期データ構造
+        function getDefaultState() {
+            return {
+                single: {
+                    paParking: '',
+                    localParking: '',
+                    infoStopRate: '',
+                    hotelDistance: '',
+                    busyMorning: '',
+                    busyNoon: '',
+                    busyAfternoon: '',
+                    busyEvening: '',
+                    coldness: '',
+                    transport: ''
+                },
+                multi: {
+                    flowFeatures: [],
+                    infoPlacement: [],
+                    hotelEnv: [],
+                    hearingTime: [],
+                    staffPainPoints: [],
+                    indoorTemp: [],
+                    safetyRisks: [],
+                    kmeansAxes: []
+                },
+                memos: {
+                    memoTab1: '',
+                    memoTab2: '',
+                    memoTab3: '',
+                    memoTab4: '',
+                    travelTime: '',
+                    memoKmeans: ''
+                },
+                observations: [] // { id, time, group, action, items: [], memo }
+            };
+        }
+
+        let appState = getDefaultState();
+
+        // クイック客層ログの一時選択状態
+        let currentObs = {
+            group: '',
+            action: '',
+            items: []
+        };
+
+        // 初期化処理
+        document.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            bindEvents();
+            renderAll();
+            switchTab('tab1');
+        });
+
+        // ローカルストレージから読み込み
+        function loadState() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    const def = getDefaultState();
+                    appState = {
+                        single: { ...def.single, ...(parsed.single || {}) },
+                        multi: { ...def.multi, ...(parsed.multi || {}) },
+                        memos: { ...def.memos, ...(parsed.memos || {}) },
+                        observations: Array.isArray(parsed.observations) ? parsed.observations : []
+                    };
+                }
+            } catch (e) {
+                console.error('データ読み込みエラー:', e);
+                appState = getDefaultState();
+            }
+        }
+
+        // ローカルストレージへ保存
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+                updateSaveIndicator();
+                updateProgressAndBadges();
+            } catch (e) {
+                console.error('データ保存エラー:', e);
+                showToast('保存に失敗しました（容量不足など）');
+            }
+        }
+
+        // 保存インジケーターの一瞬アニメーション
+        function updateSaveIndicator() {
+            const el = document.getElementById('saveStatus');
+            const now = new Date();
+            const hh = String(now.getHours()).padStart(2, '0');
+            const mm = String(now.getMinutes()).padStart(2, '0');
+            el.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span><span>${hh}:${mm} 保存済</span>`;
+        }
+
+        // イベントバインド
+        function bindEvents() {
+            // 単一選択チップ
+            document.querySelectorAll('[data-single-select]').forEach(container => {
+                const key = container.getAttribute('data-single-select');
+                container.querySelectorAll('.chip-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const val = btn.getAttribute('data-val');
+                        // 同じものを押したら解除、別なら切り替え
+                        appState.single[key] = (appState.single[key] === val) ? '' : val;
+                        renderSingleGroup(container, key);
+                        saveState();
+                    });
+                });
+            });
+
+            // 複数選択チップ
+            document.querySelectorAll('[data-multi-select]').forEach(container => {
+                const key = container.getAttribute('data-multi-select');
+                container.querySelectorAll('.chip-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const val = btn.getAttribute('data-val');
+                        const list = appState.multi[key] || [];
+                        const idx = list.indexOf(val);
+                        if (idx >= 0) {
+                            list.splice(idx, 1);
+                        } else {
+                            list.push(val);
+                        }
+                        appState.multi[key] = list;
+                        renderMultiGroup(container, key);
+                        saveState();
+                    });
+                });
+            });
+
+            // テキスト・メモ入力
+            document.querySelectorAll('[data-memo]').forEach(input => {
+                const key = input.getAttribute('data-memo');
+                input.addEventListener('input', () => {
+                    appState.memos[key] = input.value;
+                    saveState();
+                });
+            });
+        }
+
+        // 全UIを再描画
+        function renderAll() {
+            document.querySelectorAll('[data-single-select]').forEach(container => {
+                renderSingleGroup(container, container.getAttribute('data-single-select'));
+            });
+            document.querySelectorAll('[data-multi-select]').forEach(container => {
+                renderMultiGroup(container, container.getAttribute('data-multi-select'));
+            });
+            document.querySelectorAll('[data-memo]').forEach(input => {
+                const key = input.getAttribute('data-memo');
+                input.value = appState.memos[key] || '';
+            });
+            renderObservationList();
+            updateProgressAndBadges();
+            updateReportPreview();
+        }
+
+        // 単一選択の見た目更新
+        function renderSingleGroup(container, key) {
+            const currentVal = appState.single[key];
+            container.querySelectorAll('.chip-btn').forEach(btn => {
+                const isSelected = btn.getAttribute('data-val') === currentVal;
+                applyChipStyle(btn, isSelected);
+            });
+        }
+
+        // 複数選択の見た目更新
+        function renderMultiGroup(container, key) {
+            const list = appState.multi[key] || [];
+            container.querySelectorAll('.chip-btn').forEach(btn => {
+                const isSelected = list.includes(btn.getAttribute('data-val'));
+                applyChipStyle(btn, isSelected);
+            });
+        }
+
+        // チップのアクティブスタイル適用
+        function applyChipStyle(btn, isSelected) {
+            if (isSelected) {
+                btn.classList.remove('bg-slate-50', 'bg-white', 'text-slate-700', 'border-slate-200');
+                btn.classList.add('bg-tanba-600', 'text-white', 'border-tanba-700', 'shadow-sm', 'font-bold');
+            } else {
+                btn.classList.remove('bg-tanba-600', 'text-white', 'border-tanba-700', 'shadow-sm', 'font-bold');
+                btn.classList.add('bg-slate-50', 'text-slate-700', 'border-slate-200');
+            }
+        }
+
+        // ==========================================
+        // クイック客層サンプル記録ロジック
+        // ==========================================
+        function selectObs(field, btn) {
+            const val = btn.getAttribute('data-val');
+            currentObs[field] = (currentObs[field] === val) ? '' : val;
+            const parent = document.getElementById(`obs-${field}`);
+            parent.querySelectorAll('.obs-chip').forEach(b => {
+                const active = b.getAttribute('data-val') === currentObs[field];
+                if (active) {
+                    b.classList.remove('bg-slate-50', 'text-slate-700', 'border-slate-200');
+                    b.classList.add('bg-amber-500', 'text-white', 'border-amber-600', 'font-bold');
+                } else {
+                    b.classList.remove('bg-amber-500', 'text-white', 'border-amber-600', 'font-bold');
+                    b.classList.add('bg-slate-50', 'text-slate-700', 'border-slate-200');
+                }
+            });
+        }
+
+        function toggleObsItem(btn) {
+            const val = btn.getAttribute('data-val');
+            const idx = currentObs.items.indexOf(val);
+            if (idx >= 0) {
+                currentObs.items.splice(idx, 1);
+                btn.classList.remove('bg-tanba-600', 'text-white', 'border-tanba-700', 'font-bold');
+                btn.classList.add('bg-slate-50', 'text-slate-700', 'border-slate-200');
+            } else {
+                currentObs.items.push(val);
+                btn.classList.remove('bg-slate-50', 'text-slate-700', 'border-slate-200');
+                btn.classList.add('bg-tanba-600', 'text-white', 'border-tanba-700', 'font-bold');
+            }
+        }
+
+        function addObservationSample() {
+            const memoInput = document.getElementById('obs-memo');
+            const memo = memoInput.value.trim();
+
+            if (!currentObs.group && !currentObs.action && !memo) {
+                showToast('属性か行動パターンを1つ以上選んでください');
+                return;
+            }
+
+            const now = new Date();
+            const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+            const sample = {
+                id: Date.now(),
+                time: timeStr,
+                group: currentObs.group || '未指定',
+                action: currentObs.action || '未指定',
+                items: [...currentObs.items],
+                memo: memo
+            };
+
+            appState.observations.unshift(sample);
+            saveState();
+            renderObservationList();
+
+            // 入力フォームをクリア
+            currentObs = { group: '', action: '', items: [] };
+            memoInput.value = '';
+            document.querySelectorAll('.obs-chip').forEach(b => {
+                b.classList.remove('bg-amber-500', 'text-white', 'border-amber-600', 'font-bold');
+                b.classList.add('bg-slate-50', 'text-slate-700', 'border-slate-200');
+            });
+            document.querySelectorAll('.obs-item-chip').forEach(b => {
+                b.classList.remove('bg-tanba-600', 'text-white', 'border-tanba-700', 'font-bold');
+                b.classList.add('bg-slate-50', 'text-slate-700', 'border-slate-200');
+            });
+
+            showToast('客層サンプルを記録しました！');
+        }
+
+        function deleteObservationSample(id) {
+            appState.observations = appState.observations.filter(item => item.id !== id);
+            saveState();
+            renderObservationList();
+            showToast('サンプルを削除しました');
+        }
+
+        function renderObservationList() {
+            const container = document.getElementById('obsListContainer');
+            const listEl = document.getElementById('obsList');
+            const countBadge = document.getElementById('sampleCountBadge');
+            const count = appState.observations.length;
+
+            countBadge.textContent = `${count}件記録`;
+
+            if (count === 0) {
+                container.classList.add('hidden');
+                listEl.innerHTML = '';
+                return;
+            }
+
+            container.classList.remove('hidden');
+            listEl.innerHTML = appState.observations.map(obs => {
+                const itemsHtml = obs.items.length > 0
+                    ? `<div class="flex flex-wrap gap-1 mt-1">${obs.items.map(i => `<span class="text-[10px] bg-tanba-100 text-tanba-800 px-1.5 py-0.5 rounded">${escapeHtml(i)}</span>`).join('')}</div>`
+                    : '';
+                const memoHtml = obs.memo
+                    ? `<p class="text-[11px] text-slate-600 mt-1">💬 ${escapeHtml(obs.memo)}</p>`
+                    : '';
+
+                return `
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 flex items-start justify-between gap-2">
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-center flex-wrap gap-1.5">
+                                <span class="text-[10px] font-mono font-bold text-slate-400">${obs.time}</span>
+                                <span class="text-xs font-bold text-slate-800">${escapeHtml(obs.group)}</span>
+                                <span class="text-[11px] text-amber-700 bg-amber-100 px-1.5 py-0.5 rounded font-medium">${escapeHtml(obs.action)}</span>
+                            </div>
+                            ${itemsHtml}
+                            ${memoHtml}
+                        </div>
+                        <button type="button" onclick="deleteObservationSample(${obs.id})" class="text-slate-400 hover:text-red-500 p-1 text-xs shrink-0" aria-label="削除">✕</button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ==========================================
+        // タブ切り替えと進捗計算
+        // ==========================================
+        function switchTab(tabId) {
+            currentTab = tabId;
+
+            // パネル表示切替
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+            const activePanel = document.getElementById(tabId);
+            if (activePanel) activePanel.classList.remove('hidden');
+
+            // タブボタンのスタイル更新
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('border-tanba-600', 'text-tanba-800', 'bg-tanba-50/50');
+                btn.classList.add('border-transparent', 'text-slate-500');
+            });
+            const activeBtn = document.getElementById(`btn-${tabId}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('border-transparent', 'text-slate-500');
+                activeBtn.classList.add('border-tanba-600', 'text-tanba-800', 'bg-tanba-50/50');
+                activeBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+            }
+
+            // 下部ナビボタンの有効/無効
+            const idx = TAB_ORDER.indexOf(tabId);
+            document.getElementById('prevTabBtn').disabled = (idx <= 0);
+            document.getElementById('nextTabBtn').disabled = (idx >= TAB_ORDER.length - 1);
+
+            // まとめタブを開いたらプレビュー更新
+            if (tabId === 'tab5') {
+                updateReportPreview();
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function moveTab(delta) {
+            const idx = TAB_ORDER.indexOf(currentTab);
+            const nextIdx = idx + delta;
+            if (nextIdx >= 0 && nextIdx < TAB_ORDER.length) {
+                switchTab(TAB_ORDER[nextIdx]);
+            }
+        }
+
+        // 各タブの入力状況バッジと全体進捗を更新
+        function updateProgressAndBadges() {
+            const s = appState.single;
+            const m = appState.multi;
+            const t = appState.memos;
+
+            // タブごとのチェック完了項目数
+            const t1 = [s.paParking, s.localParking, m.flowFeatures.length > 0, appState.observations.length > 0, t.memoTab1.trim()].filter(Boolean).length;
+            const t2 = [m.infoPlacement.length > 0, s.infoStopRate, s.hotelDistance, m.hotelEnv.length > 0, t.memoTab2.trim()].filter(Boolean).length;
+            const t3 = [(s.busyMorning || s.busyNoon || s.busyAfternoon || s.busyEvening), m.hearingTime.length > 0, m.staffPainPoints.length > 0, t.memoTab3.trim()].filter(Boolean).length;
+            const t4 = [s.coldness, m.indoorTemp.length > 0, s.transport, t.travelTime.trim(), m.safetyRisks.length > 0, t.memoTab4.trim()].filter(Boolean).length;
+
+            setBadge('badge-tab1', t1, 5);
+            setBadge('badge-tab2', t2, 5);
+            setBadge('badge-tab3', t3, 4);
+            setBadge('badge-tab4', t4, 6);
+
+            const totalDone = t1 + t2 + t3 + t4;
+            const totalMax = 20;
+            const pct = Math.round((totalDone / totalMax) * 100);
+
+            document.getElementById('overallProgressBar').style.width = `${pct}%`;
+            document.getElementById('overallProgressText').textContent = `${pct}% 記録`;
+        }
+
+        function setBadge(id, done, total) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            if (done === 0) {
+                el.textContent = '未入力';
+                el.className = 'text-[10px] opacity-60 mt-0.5';
+            } else if (done >= total) {
+                el.textContent = '✓ 完了';
+                el.className = 'text-[10px] text-emerald-600 font-bold mt-0.5';
+            } else {
+                el.textContent = `${done}/${total} 記録`;
+                el.className = 'text-[10px] text-tanba-600 font-semibold mt-0.5';
+            }
+        }
+
+        // ==========================================
+        // レポート生成・コピー・ダウンロード機能
+        // ==========================================
+        function generateMarkdownReport() {
+            const s = appState.single;
+            const m = appState.multi;
+            const t = appState.memos;
+            const joinOrNone = arr => (arr && arr.length > 0) ? arr.join('、') : '（未選択）';
+            const valOrNone = v => v ? v : '（未入力）';
+
+            let md = `# 道の駅「京丹波 味夢の里」下見観察レポート\n`;
+            md += `作成日時: ${new Date().toLocaleString('ja-JP')}\n\n`;
+
+            md += `## ① 人の流れと「滞留・素通り」の境界線（k-means特徴量探し）\n`;
+            md += `- **PA側（高速）駐車場**: ${valOrNone(s.paParking)}\n`;
+            md += `- **国道9号側（一般道）駐車場**: ${valOrNone(s.localParking)}\n`;
+            md += `- **導線の特徴**: ${joinOrNone(m.flowFeatures)}\n`;
+            if (t.memoTab1.trim()) md += `- **棚・導線メモ**: ${t.memoTab1.trim()}\n`;
+
+            md += `\n### クイック客層サンプル記録（計 ${appState.observations.length} 件）\n`;
+            if (appState.observations.length === 0) {
+                md += `- （記録なし）\n`;
+            } else {
+                appState.observations.slice().reverse().forEach((o, i) => {
+                    const itemsStr = o.items.length ? ` / 商品: ${o.items.join('・')}` : '';
+                    const memoStr = o.memo ? ` / メモ: ${o.memo}` : '';
+                    md += `${i + 1}. [${o.time}] **${o.group}** × **${o.action}**${itemsStr}${memoStr}\n`;
+                });
+            }
+
+            md += `\n## ② 町内周遊への「ハードル」と「フック」\n`;
+            md += `- **観光情報（パンフ・サイネージ）**: ${joinOrNone(m.infoPlacement)}\n`;
+            md += `- **立ち止まって見る人の割合**: ${valOrNone(s.infoStopRate)}\n`;
+            md += `- **隣接ホテル（マリオット）との距離感**: ${valOrNone(s.hotelDistance)}\n`;
+            md += `- **周辺・夜の環境**: ${joinOrNone(m.hotelEnv)}\n`;
+            if (t.memoTab2.trim()) md += `- **具体的な気づき**: ${t.memoTab2.trim()}\n`;
+
+            md += `\n## ③ 現場スタッフのオペレーションと余裕度\n`;
+            md += `- **時間帯別の混雑度**: 午前[${valOrNone(s.busyMorning)}] / 昼[${valOrNone(s.busyNoon)}] / 午後[${valOrNone(s.busyAfternoon)}] / 夕方[${valOrNone(s.busyEvening)}]\n`;
+            md += `- **1/20ヒアリング狙い目時間帯**: ${joinOrNone(m.hearingTime)}\n`;
+            md += `- **手が回っていなさそうな業務**: ${joinOrNone(m.staffPainPoints)}\n`;
+            if (t.memoTab3.trim()) md += `- **オペレーション・質問メモ**: ${t.memoTab3.trim()}\n`;
+
+            md += `\n## ④ 1月（真冬）に向けた環境と安全管理\n`;
+            md += `- **12/5時点の屋外の寒さ**: ${valOrNone(s.coldness)}\n`;
+            md += `- **館内と屋外の寒暖差・設備**: ${joinOrNone(m.indoorTemp)}\n`;
+            md += `- **移動手段**: ${valOrNone(s.transport)}（所要時間: ${valOrNone(t.travelTime.trim())}）\n`;
+            md += `- **1月本番のリスク・注意点**: ${joinOrNone(m.safetyRisks)}\n`;
+            if (t.memoTab4.trim()) md += `- **メンバー体調管理メモ**: ${t.memoTab4.trim()}\n`;
+
+            md += `\n## ⑤ k-means法仮説・ネクストアクション\n`;
+            md += `- **試したい特徴量（軸）**: ${joinOrNone(m.kmeansAxes)}\n`;
+            if (t.memoKmeans.trim()) md += `- **仮説・チームビルディングメモ**: ${t.memoKmeans.trim()}\n`;
+
+            return md;
+        }
+
+        function updateReportPreview() {
+            const previewEl = document.getElementById('reportPreview');
+            if (previewEl) {
+                previewEl.textContent = generateMarkdownReport();
+            }
+        }
+
+        // iFrame制限に強い execCommand('copy') でのクリップボードコピー
+        function copyMarkdownReport() {
+            const text = generateMarkdownReport();
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                const successful = document.execCommand('copy');
+                if (successful) {
+                    showToast('📋 レポートをクリップボードにコピーしました！');
+                } else {
+                    showToast('コピーに失敗しました。下のプレビューから選択してください');
+                }
+            } catch (err) {
+                showToast('コピーに失敗しました');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        // 客層ログのCSVダウンロード（Excel文字化け対策のBOM付きUTF-8）
+        function downloadCSV() {
+            if (appState.observations.length === 0) {
+                showToast('出力する客層サンプルがまだありません');
+                return;
+            }
+            const headers = ['時刻', '同行者・属性', '滞在・行動パターン', '手に取った商品', 'メモ'];
+            const rows = appState.observations.slice().reverse().map(o => [
+                o.time,
+                o.group,
+                o.action,
+                o.items.join(' / '),
+                o.memo
+            ].map(cell => `"${String(cell || '').replace(/"/g, '""')}"`).join(','));
+
+            const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+            triggerDownload(csvContent, 'kyotamba_customer_samples.csv', 'text/csv;charset=utf-8;');
+            showToast('📊 客層サンプルCSVを保存しました');
+        }
+
+        // 全データJSONダウンロード
+        function downloadJSON() {
+            const jsonStr = JSON.stringify(appState, null, 2);
+            triggerDownload(jsonStr, 'kyotamba_fieldwork_backup.json', 'application/json');
+            showToast('💾 バックアップJSONを保存しました');
+        }
+
+        function triggerDownload(content, filename, mimeType) {
+            const blob = new Blob([content], { type: mimeType });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        // リセットモーダル制御
+        function openResetModal() {
+            const modal = document.getElementById('resetModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeResetModal() {
+            const modal = document.getElementById('resetModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function confirmResetData() {
+            appState = getDefaultState();
+            localStorage.removeItem(STORAGE_KEY);
+            renderAll();
+            closeResetModal();
+            showToast('すべてのデータをリセットしました');
+        }
+
+        // トースト通知
+        let toastTimer = null;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.remove('opacity-0', 'translate-y-2');
+            toast.classList.add('opacity-100', 'translate-y-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', 'translate-y-2');
+            }, 2500);
+        }
+
+        // XSS対策エスケープ
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+    </script>
+</body>
+</html>
